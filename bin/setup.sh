@@ -1,7 +1,9 @@
 #!/bin/sh
-# Bootstrap and apply the home-manager configuration from github.com/3goliad/config.
+# Bootstrap and apply the home-manager configuration from
+# github.com/3goliad/config.
 #
-# Idempotent: safe to run repeatedly, on a fresh machine or an existing one.
+# Idempotent: safe to run repeatedly, on a fresh machine or an
+# existing one.
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | sh
 # or:
