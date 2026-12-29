@@ -330,6 +330,10 @@
               (add-hook 'flymake-diagnostic-functions
                         #'markdownlint-cli2-flymake-backend nil t))))
 
+;;;; Nix
+(use-package nix-mode)
+
+
 ;; config changes made through the customize UI are stored in the repo-backed,
 ;; writable ~/.config/emacs directory (and versioned alongside the config).
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))

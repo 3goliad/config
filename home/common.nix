@@ -190,6 +190,7 @@
         evil-ghostel
         meow
         meow-tree-sitter
+        nix-mode
       ])
       ++ builtins.attrValues local;
   };
