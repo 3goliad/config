@@ -11,7 +11,7 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 
 ## Layout
 
-- `flake.nix` — inputs (nixpkgs + home-manager, both pinned to release-26.11) and the two `homeConfigurations`.
+- `flake.nix` — inputs (nixpkgs + home-manager; check this file for the release branches and `flake.lock` for exact pinned revisions) and the two `homeConfigurations`.
 - `home/common.nix` — shared: packages, fonts, `programs.git`, and every static dotfile. The bulk of the config; edit here by default.
 - `home/jam-linux.nix` / `home/jam-mac.nix` — per-host: username/home directory, git identity, mise work profile (Mac), uv indexes (Mac), and host imports (common + platform scripts).
 - `files/` — verbatim files sourced by `xdg.configFile` / `home.file` (nvim, emacs, sway, waybar, dunst, fuzzel, ghostty, containers, yamllint, editorconfig, `environment.d`, `~/.local/bin` scripts, colima, mise, uv, shell rc files, and the Iosevka build plan).
@@ -26,5 +26,5 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
   - nvim `vim.pack` lock file is intentionally not shipped; `init.lua` pins plugin versions inline.
 - **Two `home.file` / `xdg.configFile` blocks can't target the same path.** Common defaults use `lib.mkDefault` so a per-host override wins without a conflict (see `uv/uv.toml`).
 - **Language runtimes still come from mise** (shipped config files), not Nix. GUI apps stay on `brew cask`/`mas`. The desktop environment (sway/waybar/dunst/fuzzel) stays system-level via dnf on non-NixOS.
-- **`home.stateVersion` is a one-way door** — set on first switch, never change.
+- **`home.stateVersion` is a one-way door** — current value is in `home/common.nix`; set on first switch, never change.
 - No secrets in this repo yet (the two hosts use different credentials). When needed, add `sops-nix` or `agenix`.
