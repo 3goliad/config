@@ -1,19 +1,19 @@
 # AGENTS.md
 
-Nix flake + home-manager configuration for two hosts (`jam@linuxbook`, `jam@workbook`), replacing chezmoi/mise for the user-level parts. No build/test/lint suite; validate with Nix itself.
+Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2JNR761CM`), replacing chezmoi/mise for the user-level parts. No build/test/lint suite; validate with Nix itself.
 
 ## Commands
 
-- `nix build '.#homeConfigurations."jam@linuxbook".activationPackage' --dry-run` — type-check the Linux config without installing
-- `nix build '.#homeConfigurations."jam@workbook".activationPackage' --dry-run` — same for macOS
-- `home-manager switch --flake .#jam@linuxbook --backup` — apply to this host (use `jam@workbook` on macOS). `--backup` renames pre-existing conflicting files to `*.backup` instead of failing.
+- `nix build '.#homeConfigurations."jam@fedora".activationPackage' --dry-run` — type-check the Linux config without installing
+- `nix build '.#homeConfigurations."jmaldona@L2JNR761CM".activationPackage' --dry-run` — same for macOS
+- `home-manager switch --flake .#jam@fedora --backup` — apply to this host (use `jmaldona@L2JNR761CM` on macOS). `--backup` renames pre-existing conflicting files to `*.backup` instead of failing.
 - `sh bin/setup.sh` — idempotent bootstrap (installs Nix + home-manager if missing, clones/updates this repo, applies). Also usable as `curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | sh`.
 
 ## Layout
 
 - `flake.nix` — inputs (nixpkgs + home-manager, both pinned to release-25.05) and the two `homeConfigurations`.
 - `home/common.nix` — shared: packages, fonts, `programs.git`, and every static dotfile. The bulk of the config; edit here by default.
-- `home/jam-linux.nix` / `home/jam-mac.nix` — per-host: git identity, mise work profile (Mac), uv indexes (Mac). `imports` common.
+- `home/jam-linux.nix` / `home/jam-mac.nix` — per-host: username/home directory, git identity, mise work profile (Mac), uv indexes (Mac), and host imports (common + platform scripts).
 - `files/` — verbatim files sourced by `xdg.configFile` / `home.file` (nvim, emacs, sway, waybar, dunst, fuzzel, ghostty, containers, yamllint, editorconfig, `environment.d`, `~/.local/bin` scripts, colima, mise, uv, shell rc files).
 
 ## Conventions

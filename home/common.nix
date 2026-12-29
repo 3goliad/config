@@ -5,10 +5,6 @@
 # modules (jam-linux.nix / jam-mac.nix), which `imports` this file.
 { pkgs, lib, ... }:
 {
-  home.username = "jam";
-  home.homeDirectory =
-    if pkgs.stdenv.hostPlatform.isDarwin then "/Users/jam" else "/home/jam";
-
   # Set this to the home-manager release you start on, then never change it.
   home.stateVersion = "25.05";
 
@@ -145,27 +141,12 @@
   # Colima (macOS container VM). Read-only; Colima mostly reads this.
   home.file.".colima".source = ../files/colima;
 
-  # Personal scripts in ~/.local/bin. Each is managed individually (rather
-  # than symlinking the whole dir) so ~/.local/bin stays a real, writable
-  # directory you can drop unmanaged scripts into.
-  home.file.".local/bin/aims-sync".source = ../files/local/bin/aims-sync;
-  home.file.".local/bin/aims-sync".executable = true;
-  home.file.".local/bin/aws-profiles".source = ../files/local/bin/aws-profiles;
-  home.file.".local/bin/aws-profiles".executable = true;
+  # Shared personal scripts in ~/.local/bin. Platform-specific scripts live
+  # in scripts-linux.nix / scripts-mac.nix. Each is managed individually
+  # (rather than symlinking the whole dir) so ~/.local/bin stays a real,
+  # writable directory you can drop unmanaged scripts into.
   home.file.".local/bin/devcontainer-enter".source = ../files/local/bin/devcontainer-enter;
   home.file.".local/bin/devcontainer-enter".executable = true;
-  home.file.".local/bin/eks-kubeconfigs".source = ../files/local/bin/eks-kubeconfigs;
-  home.file.".local/bin/eks-kubeconfigs".executable = true;
-  home.file.".local/bin/emacs".source = ../files/local/bin/emacs;
-  home.file.".local/bin/emacs".executable = true;
-  home.file.".local/bin/gnome-light-dark-mode".source = ../files/local/bin/gnome-light-dark-mode;
-  home.file.".local/bin/gnome-light-dark-mode".executable = true;
-  home.file.".local/bin/macos-dump-certificates".source = ../files/local/bin/macos-dump-certificates;
-  home.file.".local/bin/macos-dump-certificates".executable = true;
-  home.file.".local/bin/sway-input".source = ../files/local/bin/sway-input;
-  home.file.".local/bin/sway-input".executable = true;
-  home.file.".local/bin/xdg-desktop-entries-list".source = ../files/local/bin/xdg-desktop-entries-list;
-  home.file.".local/bin/xdg-desktop-entries-list".executable = true;
 
   # --------------------------------------------------------- pi agent seed
   # pi (the coding agent) reads and *writes* settings.json, so it can't live

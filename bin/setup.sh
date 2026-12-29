@@ -26,11 +26,11 @@ err() { printf '\033[1;31m[setup error]\033[0m %s\n' "$*" >&2; }
 # 1. Detect the platform and pick a home-manager configuration name.
 # ---------------------------------------------------------------------------
 case "$(uname -s)" in
-  Linux*)  OS=linux ;;
-  Darwin*) OS=darwin ;;
+  Linux*)  OS=linux;  DEFAULT_HM_CONFIG="jam@fedora" ;;
+  Darwin*) OS=darwin; DEFAULT_HM_CONFIG="jmaldona@L2JNR761CM" ;;
   *) err "unsupported OS: $(uname -s)"; exit 1 ;;
 esac
-HM_CONFIG="${HM_CONFIG:-jam@${OS}book}"
+HM_CONFIG="${HM_CONFIG:-$DEFAULT_HM_CONFIG}"
 log "platform=$OS  configuration=$HM_CONFIG"
 
 # ---------------------------------------------------------------------------

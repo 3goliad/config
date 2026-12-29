@@ -3,7 +3,10 @@
 # This is the "home" machine: personal git identity, no work tooling.
 { pkgs, lib, ... }:
 {
-  imports = [ ./common.nix ];
+  imports = [ ./common.nix ./scripts-linux.nix ];
+
+  home.username = "jam";
+  home.homeDirectory = "/home/jam";
 
   # Workstation-only user packages (things that make sense on the laptop but
   # not on a headless box). The desktop environment itself (sway, waybar,

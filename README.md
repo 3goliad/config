@@ -6,8 +6,8 @@ user-level parts of my machines. Managed with [home-manager][hm] on top of
 
 Two hosts, one flake:
 
-- `jam@linuxbook` — personal Linux laptop (x86_64-linux)
-- `jam@workbook`  — work macOS machine (aarch64-darwin)
+- `jam@fedora` — personal Linux laptop (x86_64-linux)
+- `jmaldona@L2JNR761CM` — work macOS machine (aarch64-darwin)
 
 ## Layout
 
@@ -51,7 +51,7 @@ the `*.backup` files afterwards and delete them.
 To re-apply after editing config:
 
 ```
-home-manager switch --flake ~/config#jam@linuxbook     # or jam@workbook
+home-manager switch --flake ~/config#jam@fedora          # or jmaldona@L2JNR761CM
 ```
 
 ## What's managed, and how

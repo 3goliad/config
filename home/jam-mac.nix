@@ -4,7 +4,10 @@
 # mise work tooling profile, and the uv work index.
 { pkgs, lib, ... }:
 {
-  imports = [ ./common.nix ];
+  imports = [ ./common.nix ./scripts-mac.nix ];
+
+  home.username = "jmaldona";
+  home.homeDirectory = "/Users/jmaldona";
 
   # Work git identity.
   programs.git.userEmail = "javier.maldonado@gartner.com";

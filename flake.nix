@@ -23,11 +23,11 @@
     in
     {
       homeConfigurations = {
-        "jam@linuxbook" = mkHome {
+        "jam@fedora" = mkHome {
           system = "x86_64-linux";
           module = ./home/jam-linux.nix;
         };
-        "jam@workbook" = mkHome {
+        "jmaldona@L2JNR761CM" = mkHome {
           system = "aarch64-darwin";
           module = ./home/jam-mac.nix;
         };
