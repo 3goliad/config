@@ -1,0 +1,29 @@
+# AGENTS.md
+
+Nix flake + home-manager configuration for two hosts (`jam@linuxbook`, `jam@workbook`), replacing chezmoi/mise for the user-level parts. No build/test/lint suite; validate with Nix itself.
+
+## Commands
+
+- `nix build '.#homeConfigurations."jam@linuxbook".activationPackage' --dry-run` — type-check the Linux config without installing
+- `nix build '.#homeConfigurations."jam@workbook".activationPackage' --dry-run` — same for macOS
+- `home-manager switch --flake .#jam@linuxbook --backup` — apply to this host (use `jam@workbook` on macOS). `--backup` renames pre-existing conflicting files to `*.backup` instead of failing.
+- `sh bin/setup.sh` — idempotent bootstrap (installs Nix + home-manager if missing, clones/updates this repo, applies). Also usable as `curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | sh`.
+
+## Layout
+
+- `flake.nix` — inputs (nixpkgs + home-manager, both pinned to release-25.05) and the two `homeConfigurations`.
+- `home/common.nix` — shared: packages, fonts, `programs.git`, and every static dotfile. The bulk of the config; edit here by default.
+- `home/jam-linux.nix` / `home/jam-mac.nix` — per-host: git identity, mise work profile (Mac), uv indexes (Mac). `imports` common.
+- `files/` — verbatim files sourced by `xdg.configFile` / `home.file` (nvim, emacs, sway, waybar, dunst, fuzzel, ghostty, containers, yamllint, editorconfig, `environment.d`, `~/.local/bin` scripts, colima, mise, uv, shell rc files).
+
+## Conventions
+
+- **Static dotfiles are verbatim symlinks into the Nix store** (immutable, rollback-able) via `xdg.configFile` / `home.file`. Add a program's config here unless home-manager has a module for it — in which case prefer `programs.<x>` / `services.<x>`.
+- **The Nix store is read-only.** Apps that write to their config dir need special handling:
+  - Emacs (`~/.config/emacs` is immutable): `early-init.el` redirects `package-user-dir`, `custom-file`, `recentf`, `savehist`, autosaves to `~/.local/state/emacs`. An activation script seeds `custom.el` there from the committed `files/config/emacs/custom.el` on first run.
+  - pi agent reads *and writes* `~/.pi/agent/{models,settings}.json`: seeded by an activation script (not managed as symlinks) so pi can update them freely.
+  - nvim `vim.pack` lock file is intentionally not shipped; `init.lua` pins plugin versions inline.
+- **Two `home.file` / `xdg.configFile` blocks can't target the same path.** Common defaults use `lib.mkDefault` so a per-host override wins without a conflict (see `uv/uv.toml`).
+- **Language runtimes still come from mise** (shipped config files), not Nix. GUI apps stay on `brew cask`/`mas`. The desktop environment (sway/waybar/dunst/fuzzel) stays system-level via dnf on non-NixOS.
+- **`home.stateVersion` is a one-way door** — set on first switch, never change.
+- No secrets in this repo yet (the two hosts use different credentials). When needed, add `sops-nix` or `agenix`.
