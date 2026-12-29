@@ -71,13 +71,6 @@ log "enabling nix-command + flakes for this setup run via NIX_CONFIG"
 # ---------------------------------------------------------------------------
 # 3. Clone or update the config repo.
 # ---------------------------------------------------------------------------
-# Bootstraps before the move cloned to ~/config; point people at the new home
-# instead of silently maintaining two checkouts.
-if [ -d "$HOME/config/.git" ] && [ "$HOME/config" != "$CONFIG_DIR" ]; then
-  log "note: old checkout found at ~/config; the managed one is $CONFIG_DIR"
-  log "      verify 'home-manager switch --flake $CONFIG_DIR#$HM_CONFIG' works, then remove ~/config"
-fi
-
 if [ -d "$CONFIG_DIR/.git" ]; then
   log "updating $CONFIG_DIR"
   git -C "$CONFIG_DIR" pull --ff-only || \

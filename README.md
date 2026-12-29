@@ -52,9 +52,6 @@ The script installs Nix (if missing), enables flakes, clones this repo to
 Pre-existing files that conflict with managed paths are left untouched and
 cause the switch to fail, so each collision can be resolved deliberately.
 
-Bootstraps from before the move cloned to `~/config`. Once the new location
-switches cleanly, remove the old checkout.
-
 To re-apply after editing config:
 
 ```
