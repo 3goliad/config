@@ -101,7 +101,9 @@ separately:
   `custom.el` stays in the repo. Local Elisp under
   `files/config/emacs/user-lisp/` is byte-compiled and autoloaded in place by
   Emacs 31; generated `.elc` files and `.user-lisp-autoloads.el` are
-  gitignored.
+  gitignored. `package-archives` is nil and every `use-package` form checks
+  `load-path` instead of installing from ELPA, so a missing package raises an
+  error.
 - **pi agent**: `programs.pi-coding-agent` runs with `mutableSettings = true`
   and merges the declared settings into `settings.json` on activation. Auth,
   sessions, and caches are not managed. Keep pi installed through Nix: a
