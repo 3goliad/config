@@ -1,0 +1,9 @@
+# Build artifacts
+result
+result-*
+.direnv
+.envrc.local
+
+# Editor cruft
+*.swp
+.DS_Store

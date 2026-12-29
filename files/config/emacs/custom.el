@@ -1,0 +1,33 @@
+;;; -*- lexical-binding: t -*-
+
+(custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(package-selected-packages
+   '(acp agent-shell apheleia cond-star consult corfu cperl-mode
+         csharp-mode dictionary diff-hl editorconfig eglot
+         elixir-ts-mode embark embark-consult evil evil-collection
+         evil-ghostel evil-keypad exec-path-from-shell faceup
+         flexoki-themes forge ghostel groovy-mode highlight-quoted
+         jenkinsfile-mode less-css-mode lua-mode magit marginalia
+         markdown-ts-mode meow meow-tree-sitter orderless org peg
+         smartparens timeout tramp transient treesit-langs
+         verilog-mode vertico vertico-posframe wallpaper which-key
+         ws-butler))
+ '(package-vc-selected-packages
+   '((terraform-ts-mode :url
+                        "https://codeberg.org/ccbash-oss/terraform-ts-mode")))
+ '(safe-local-variable-directories
+   '("/home/jam/.local/share/chezmoi/private_dot_config/emacs/"
+     "/Users/jmaldona/.local/share/chezmoi/private_dot_config/emacs/"))
+ '(switch-to-buffer-in-dedicated-window 'pop)
+ '(switch-to-buffer-obey-display-actions t)
+ '(treesit-enabled-modes t))
+(custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ )

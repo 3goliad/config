@@ -1,0 +1,32 @@
+#!/bin/zsh
+
+# These are copied from ~/.profile
+
+export PATH="$HOME/.local/bin:$PATH"
+export EDITOR=nvim
+export TERMINAL=ghostty
+
+# The following section is copied from ~/.bash_profile
+
+# Detect Homebrew and use its environment
+if type brew &>/dev/null; then
+    eval "$(brew shellenv zsh)"
+
+    # Add Homebrew's coreutils to PATH
+    if [ -d "$(brew --prefix)/opt/coreutils/libexec/gnubin" ]; then
+        export PATH="$(brew --prefix)/opt/coreutils/libexec/gnubin:$PATH";
+    fi
+fi
+
+if [ -f "$HOME/.local/etc/ssl/cert.pem" ]; then
+    # Feed Python custom certificates
+    export SSL_CERT_FILE="$HOME/.local/etc/ssl/cert.pem"
+    export SSL_CERT_DIR="$HOME/.local/etc/ssl/certs"
+    export REQUESTS_CA_BUNDLE="$HOME/.local/etc/ssl/cert.pem"
+
+    # Feed cURL custom certificates
+    # export CURL_CA_BUNDLE="$SSL_CERT_FILE"
+
+    # Feed Node custom certificates
+    export NODE_EXTRA_CA_CERTS="$HOME/.local/etc/ssl/cert.pem"
+fi
