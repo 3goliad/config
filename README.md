@@ -24,7 +24,7 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 │   ├── hm-profile-add.nix temporary fix for the nix profile warning
 │   └── scripts-*.nix      per-platform scripts
 ├── pkgs/
-│   ├── emacs/             local Emacs packages (hcl-ts-mode, taskspaces, ...)
+│   ├── emacs/             pinned Emacs packages (vertico-posframe)
 │   └── pi-coding-agent.nix   vendored pi package
 ├── files/                 files linked in by xdg.configFile / home.file
 │   ├── bash_profile, bashrc, zshenv, zshrc   → $HOME
@@ -93,13 +93,15 @@ Some programs write to their own config directory, so those paths are handled
 separately:
 
 - **Emacs**: `programs.emacs` installs Nix Emacs 31.1 with packages from
-  Nixpkgs and local libraries built from `pkgs/emacs/` (byte-compiled in the
-  Nix store). Config itself is the mutable `~/.config/emacs` link to
+  Nixpkgs and pinned package definitions in `pkgs/emacs/` (currently
+  `vertico-posframe`). Config itself is the mutable `~/.config/emacs` link to
   `files/config/emacs`. `early-init.el` and `lisp/settings.el` send disposable
   state (`eln-cache`, `recentf`, `savehist`, autosaves, `projects.eld`,
   `forge-database.sqlite`, `org-clock-save.el`, `tramp`) to `~/.local/state/emacs`.
-  `custom.el` stays in the repo. Local packages are required explicitly in
-  `init.el` because the Nix package builder does not generate autoloads.
+  `custom.el` stays in the repo. Local Elisp under
+  `files/config/emacs/user-lisp/` is byte-compiled and autoloaded in place by
+  Emacs 31; generated `.elc` files and `.user-lisp-autoloads.el` are
+  gitignored.
 - **pi agent**: `programs.pi-coding-agent` runs with `mutableSettings = true`
   and merges the declared settings into `settings.json` on activation. Auth,
   sessions, and caches are not managed. Keep pi installed through Nix: a
@@ -144,6 +146,5 @@ nix flake check
   `npmDepsHash` fields in `pkgs/pi-coding-agent.nix` (steps are in the file
   header). Ready-made hashes can be copied from nixos-unstable's copy.
 - Add an Emacs package: add it to `programs.emacs.extraPackages` in
-  `home/common.nix`; for local Elisp, put it under `pkgs/emacs/` and register it
-  in `pkgs/emacs/default.nix` (and add a `require` in `init.el` if it provides
-  commands needed at startup).
+  `home/common.nix`; to pin one to a specific revision, define it in
+  `pkgs/emacs/default.nix` and include it there.

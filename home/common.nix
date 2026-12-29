@@ -179,8 +179,9 @@ in
   home.file.".local/bin/devcontainer-enter".executable = true;
 
   # --------------------------------------------------------------- emacs
-  # Emacs comes from Nixpkgs (31.1) with packages from Nixpkgs and local
-  # libraries built from pkgs/emacs. Config itself stays in files/config/emacs.
+  # Emacs comes from Nixpkgs (31.1) with packages from Nixpkgs and pinned
+  # package definitions in pkgs/emacs. Local Elisp lives in user-lisp/ under
+  # files/config/emacs and is byte-compiled by Emacs itself.
   programs.emacs = {
     enable = true;
     package = pkgs.emacs;

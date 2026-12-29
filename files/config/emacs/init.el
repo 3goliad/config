@@ -42,13 +42,6 @@
 
 (load (expand-file-name "lisp/settings" user-emacs-directory))
 
-;; Local packages from pkgs/emacs are byte-compiled by Nix and on load-path.
-(require 'hcl-ts-mode)
-(require 'opentofu-mode)
-(require 'taskspaces)
-(require 'yamllint-flymake)
-(require 'markdownlint-cli2-flymake)
-
 ;; Display tabs nicely
 (setq tab-bar-close-button-show nil
       tab-bar-new-button-show nil

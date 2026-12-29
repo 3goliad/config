@@ -14,3 +14,5 @@ files/config/emacs/projects.eld
 files/config/emacs/forge-database.sqlite
 files/config/emacs/org-clock-save.el
 files/config/emacs/tramp
+files/config/emacs/user-lisp/**/*.elc
+files/config/emacs/user-lisp/.user-lisp-autoloads.el
