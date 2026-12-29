@@ -18,7 +18,7 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 ├── treefmt.nix            formatting config (nixfmt, shfmt)
 ├── home/
 │   ├── common.nix         shared packages, git, shell configs, static files, Emacs/Ghostty/pi
-│   ├── jam-linux.nix      personal git identity, Linux desktop configs, fontconfig
+│   ├── jam-linux.nix      personal git identity, Linux desktop configs, session env, fontconfig
 │   ├── jam-mac.nix        work identity, Artifactory index, work CLI tools
 │   ├── fonts.nix          custom Iosevka fonts
 │   ├── hm-profile-add.nix temporary fix for the nix profile warning
@@ -28,7 +28,6 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 │   └── pi-coding-agent.nix   vendored pi package
 ├── files/                 files linked in by xdg.configFile / home.file
 │   ├── bash_profile, bashrc, zshenv, zshrc   → $HOME
-│   ├── environment.d/      → ~/.config/environment.d
 │   ├── config/
 │   │   ├── nvim/, emacs/
 │   │   ├── sway/, waybar/, dunst/, fuzzel/   (Linux desktop)

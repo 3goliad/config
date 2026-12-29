@@ -108,10 +108,6 @@
     export TY_UV=1
   '';
 
-  # systemd user session environment (graphical sessions don't read ~/.profile).
-  xdg.configFile."environment.d/10-dot_profile.conf".source =
-    ../files/environment.d/10-dot_profile.conf;
-
   # ------------------------------------------------- static config symlinks
   # No home-manager module covers these, so they are linked as plain files.
   xdg.configFile."nvim".source = ../files/config/nvim;
