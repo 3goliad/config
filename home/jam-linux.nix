@@ -21,16 +21,16 @@
        in lib.optional (bigBlue != null) bigBlue);
 
   # Personal git identity.
-  programs.git.userEmail = "3goliad@gmail.com";
-  programs.git.extraConfig.github.user = "3goliad";
+  programs.git.settings.user.email = "3goliad@gmail.com";
+  programs.git.settings.github.user = "3goliad";
 
   # `gh` lives in the Nix profile on both hosts, so the credential helper
   # points there rather than at the Homebrew path.
-  programs.git.extraConfig.credential."https://github.com".helper = [
+  programs.git.settings.credential."https://github.com".helper = [
     ""
     "${pkgs.gh}/bin/gh auth git-credential"
   ];
-  programs.git.extraConfig.credential."https://gist.github.com".helper = [
+  programs.git.settings.credential."https://gist.github.com".helper = [
     ""
     "${pkgs.gh}/bin/gh auth git-credential"
   ];

@@ -89,7 +89,7 @@ fi
 # ---------------------------------------------------------------------------
 if ! command -v home-manager >/dev/null 2>&1; then
   log "installing home-manager into the Nix profile"
-  nix profile install github:nix-community/home-manager/release-25.05
+  nix profile install github:nix-community/home-manager/release-26.11
   for d in "$HOME/.nix-profile/bin" "/nix/var/nix/profiles/default/bin"; do
     [ -d "$d" ] && PATH="$d:$PATH"
   done

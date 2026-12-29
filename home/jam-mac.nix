@@ -10,15 +10,15 @@
   home.homeDirectory = "/Users/jmaldona";
 
   # Work git identity.
-  programs.git.userEmail = "javier.maldonado@gartner.com";
-  programs.git.extraConfig.github.user = "jmaldona_gartner";
+  programs.git.settings.user.email = "javier.maldonado@gartner.com";
+  programs.git.settings.github.user = "jmaldona_gartner";
   # gh is in the Nix profile; Homebrew's gh at /opt/homebrew/bin is no longer
   # needed for the credential helper.
-  programs.git.extraConfig.credential."https://github.com".helper = [
+  programs.git.settings.credential."https://github.com".helper = [
     ""
     "${pkgs.gh}/bin/gh auth git-credential"
   ];
-  programs.git.extraConfig.credential."https://gist.github.com".helper = [
+  programs.git.settings.credential."https://gist.github.com".helper = [
     ""
     "${pkgs.gh}/bin/gh auth git-credential"
   ];

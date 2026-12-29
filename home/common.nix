@@ -37,9 +37,9 @@
   # --------------------------------------------------------------------- git
   programs.git = {
     enable = true;
-    userName = "Javier Maldonado";
     ignores = [ ".DS_Store" ];
-    extraConfig = {
+    settings = {
+      user.name = "Javier Maldonado";
       help.autocorrect = 15;
       commit.verbose = true;
       init.defaultBranch = "main";
@@ -176,7 +176,7 @@
   nix.package = pkgs.nix;
   nix.gc = {
     automatic = true;
-    frequency = "weekly";
+    dates = "weekly";
     options = "--delete-older-than 90d";
   };
   nix.settings.auto-optimise-store = true;
