@@ -17,8 +17,8 @@ There is no build, test, or lint suite; check changes with Nix.
 - Repo root is `~/.config/home-manager` on both machines. `bin/setup.sh` clones there via `CONFIG_DIR`, and `home/common.nix` builds the Emacs out-of-store symlink target from `repoRoot = "${config.xdg.configHome}/home-manager"`. If the checkout moves, both must change.
 - `flake.nix` — inputs (nixpkgs and home-manager; see this file for release branches and `flake.lock` for pinned revisions) and both `homeConfigurations`.
 - `home/common.nix` — shared packages, fonts, `programs.git`, and static dotfiles. Most changes go here.
-- `home/jam-linux.nix` / `home/jam-mac.nix` — per-machine settings: username and home directory, git identity, mise work profile (Mac), uv indexes (Mac), and imports of common plus platform scripts.
-- `files/` — files linked by `xdg.configFile` / `home.file`: nvim, emacs, sway, waybar, dunst, fuzzel, containers, yamllint, `environment.d`, `~/.local/bin` scripts, colima, mise, shell rc files, and the Iosevka build plan.
+- `home/jam-linux.nix` / `home/jam-mac.nix` — per-machine settings: username and home directory, git identity, work CLI tools (Mac), uv indexes (Mac), and imports of common plus platform scripts.
+- `files/` — files linked by `xdg.configFile` / `home.file`: nvim, emacs, sway, waybar, dunst, fuzzel, containers, yamllint, `environment.d`, `~/.local/bin` scripts, colima, shell rc files, and the Iosevka build plan.
 - `home/hm-profile-add.nix` — temporary fix for Nix 2.35 renaming `nix profile install` to `nix profile add`. It rewrites home-manager's `installPackages` activation step to use `add` when available and `install` otherwise. Evaluation warns once home-manager uses `add` upstream; delete the file then.
 - `pkgs/pi-coding-agent.nix` — the only vendored package. nixos-26.11 ships a pi whose model catalog is older than the current OpenRouter model ids, so this newer definition (copied from nixos-unstable) is used through `programs.pi-coding-agent.package`. Update `version` and its three hashes there; do not add nixpkgs-unstable as an input.
 - `home/fonts.nix` — builds the custom Iosevka fonts from `files/iosevka/private-build-plans.toml`. Linux loads them through fontconfig; macOS links the TTFs into `~/Library/Fonts`.
@@ -31,6 +31,6 @@ There is no build, test, or lint suite; check changes with Nix.
   - pi agent uses `programs.pi-coding-agent` with `mutableSettings = true`: declared settings are merged into the writable `settings.json` on activation; auth, sessions, and caches are unmanaged. Keep pi installed through Nix: a self-install under `~/.pi/agent/bin` and `~/.pi/agent/install` (created by `pi update` or the curl installer, and linked from `~/bin/pi`) comes before `~/.nix-profile/bin` in `$PATH` and shadows the packaged version.
   - nvim's `vim.pack` lock file is not shipped; `init.lua` pins plugin versions inline.
 - Two `home.file` or `xdg.configFile` entries cannot target the same path. Use per-machine modules for overrides.
-- Language runtimes still come from mise via shipped config files, not Nix. macOS GUI apps stay on `brew cask` / `mas`. The desktop environment (sway/waybar/dunst/fuzzel) stays on system `dnf`.
+- Dev tools (node, python, ruff, uv, ty, formatters) are global `home.packages`; per-project versions use a flake/shell.nix devShell with nix-direnv (`.envrc` with `use flake` or `use nix`). macOS GUI apps stay on `brew cask` / `mas`. The desktop environment (sway/waybar/dunst/fuzzel) stays on system `dnf`.
 - `home.stateVersion` is set once on first switch and must not change.
 - No secrets are stored in this repo; the two machines use different credentials. When needed, add `sops-nix` or `agenix`.

@@ -18,7 +18,7 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 ├── home/
 │   ├── common.nix         shared packages, fonts, git, static dotfiles
 │   ├── jam-linux.nix      personal git identity, Linux desktop files
-│   ├── jam-mac.nix        work identity, Artifactory indexes, mise work profile
+│   ├── jam-mac.nix        work identity, Artifactory indexes, work CLI tools
 │   ├── fonts.nix          custom Iosevka fonts
 │   ├── hm-profile-add.nix temporary fix for the nix profile warning
 │   └── scripts-*.nix      per-platform scripts
@@ -30,8 +30,7 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 │   ├── config/
 │   │   ├── nvim/, emacs/
 │   │   ├── sway/, waybar/, dunst/, fuzzel/   (Linux desktop)
-│   │   ├── containers/, yamllint/
-│   │   └── mise/
+│   │   └── containers/, yamllint/
 │   ├── colima/             → ~/.config/colima (macOS)
 │   └── local/bin/          → ~/.local/bin
 └── bin/setup.sh           bootstrap script
@@ -108,8 +107,6 @@ separately:
 
 ## Not on Nix yet
 
-- Language runtimes (node, python, ruff, uv, ty, …) come from `mise` through
-  the shipped `files/config/mise/` configs.
 - macOS GUI apps come from `brew cask` and `mas`.
 - The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
 - Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a

@@ -1,7 +1,7 @@
 # Work macOS machine.
 #
-# This is the "work" machine: Gartner git identity, Artifactory indexes, the
-# mise work tooling profile, and the uv work index.
+# This is the "work" machine: Gartner git identity, work CLI tools,
+# Artifactory indexes, and the uv work index.
 { config, pkgs, lib, ... }:
 {
   imports = [ ./common.nix ./fonts.nix ./scripts-mac.nix ];
@@ -48,10 +48,6 @@
     yamllint
     github-copilot-cli
   ];
-
-  # mise work tooling profile (kubectl, helm, argocd, opentofu, etc.).
-  xdg.configFile."mise/conf.d/work.toml".source =
-    ../files/config/mise/conf.d/work.toml;
 
   # uv with the Artifactory PyPI index.
   programs.uv.settings = {

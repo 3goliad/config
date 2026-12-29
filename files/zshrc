@@ -1,9 +1,5 @@
 #!/bin/zsh
 
-if type mise &>/dev/null; then
-    eval "$(mise activate zsh)"
-fi
-
 if type direnv &>/dev/null; then
     eval "$(direnv hook zsh)"
 fi

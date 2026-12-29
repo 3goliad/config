@@ -86,10 +86,6 @@ if type kubectl &>/dev/null; then
     )
 fi
 
-if type mise &>/dev/null; then
-    eval "$(mise activate bash)"
-fi
-
 if type direnv &>/dev/null; then
     eval "$(direnv hook bash)"
 fi

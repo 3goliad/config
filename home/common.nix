@@ -78,7 +78,7 @@ in
 
   # ----------------------------------------------- shell rc files (verbatim)
   # The bash/zsh rc files carry a lot of imperative logic (brew shellenv,
-  # completion sourcing, mise activation, aws/k8s helper functions). Rather
+  # completion sourcing, aws/k8s helper functions). Rather
   # than partially translate them into `programs.bash`/`programs.zsh` options
   # (which would risk diverging from current behavior), they are shipped
   # verbatim, exactly as chezmoi did. Convert them to modules incrementally
@@ -160,9 +160,6 @@ in
   xdg.configFile."yamllint/config".source = ../files/config/yamllint/config;
   xdg.configFile."yamllint/.dir-locals.el".source =
     ../files/config/yamllint/.dir-locals.el;
-
-  # mise (still the source of language runtimes for now).
-  xdg.configFile."mise/config.toml".source = ../files/config/mise/config.toml;
 
   # uv base config; the work host adds its Artifactory settings in jam-mac.nix.
   programs.uv = {
