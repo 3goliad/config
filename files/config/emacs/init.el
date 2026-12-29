@@ -50,6 +50,14 @@
 
 (load (expand-file-name "lisp/settings" user-emacs-directory))
 
+;; Local packages in user-lisp/ are on load-path via prepare-user-lisp, but its
+;; byte-compilation and autoload scraping are disabled to keep the repo clean.
+(require 'hcl-ts-mode)
+(require 'opentofu-mode)
+(require 'taskspaces)
+(require 'yamllint-flymake)
+(require 'markdownlint-cli2-flymake)
+
 ;; Display tabs nicely
 (setq tab-bar-close-button-show nil
       tab-bar-new-button-show nil

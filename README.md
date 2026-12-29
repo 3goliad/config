@@ -92,8 +92,11 @@ Some programs write to their own config directory, so those paths are handled
 separately:
 
 - **Emacs**: `early-init.el` and `lisp/settings.el` send disposable state
-  (`package-user-dir`/elpa, `recentf`, `savehist`, autosaves) to
-  `~/.local/state/emacs`. `custom.el` stays in the repo.
+  (`package-user-dir`/elpa, `eln-cache`, `recentf`, `savehist`, autosaves,
+  `projects.eld`, `forge-database.sqlite`, `org-clock-save.el`) to
+  `~/.local/state/emacs`. Emacs 31's `user-lisp-auto-scrape` is off so
+  `user-lisp/` is not byte-compiled in place; `init.el` requires the local
+  packages explicitly. `custom.el` stays in the repo.
 - **pi agent**: `programs.pi-coding-agent` runs with `mutableSettings = true`
   and merges the declared settings into `settings.json` on activation. Auth,
   sessions, and caches are not managed. Keep pi installed through Nix: a

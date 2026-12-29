@@ -26,10 +26,13 @@
 ;; revert buffers automatically when underlying files are changed externally
 (global-auto-revert-mode t)
 
-;; Nix: recentf / savehist persist to the writable state dir, not the
-;; read-only config dir.
+;; Nix: recentf, savehist, project list, and Forge database persist to the
+;; writable state dir, not the config repo.
 (setq recentf-save-file (expand-file-name "recentf" jam/state-dir)
-      savehist-file (expand-file-name "history" jam/state-dir))
+      savehist-file (expand-file-name "history" jam/state-dir)
+      project-list-file (expand-file-name "projects.eld" jam/state-dir)
+      forge-database-file (expand-file-name "forge-database.sqlite" jam/state-dir)
+      org-clock-persist-file (expand-file-name "org-clock-save.el" jam/state-dir))
 (recentf-mode)
 (savehist-mode)
 
