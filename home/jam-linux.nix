@@ -18,11 +18,13 @@ in
   home.username = "jam";
   home.homeDirectory = "/home/jam";
 
+  # Enable compatibility with non-NixOS linux
+  targets.genericLinux.enable = true;
+
   # systemd user session environment for sway/fuzzel; graphical sessions do
   # not read ~/.profile or /etc/profile.d/nix.sh.
   systemd.user.sessionVariables = {
     PATH = "${config.home.homeDirectory}/.local/bin:${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:\${PATH}";
-    XDG_DATA_DIRS = "${config.home.profileDirectory}/share:/nix/var/nix/profiles/default/share:\${XDG_DATA_DIRS:-/usr/local/share:/usr/share}";
     EDITOR = "nvim";
     TERMINAL = "ghostty";
     _JAVA_AWT_WM_NONREPARENTING = "1";
