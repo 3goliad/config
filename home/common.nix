@@ -18,13 +18,9 @@
   # python, ruff, uv, ty, ...) are still provided by mise for now via the
   # shipped mise config files; they migrate to Nix later.
   #
-  # The Nerd Font used by sway/waybar/fuzzel is declared here so it's no longer
-  # a manual per-host step. Resolved defensively so a missing attr on a given
-  # nixpkgs pin doesn't break evaluation (it just installs nothing). The
-  # custom "Iosevka Custom" / "Iosevka Custom Term Slab" used by Emacs and
-  # Ghostty is a personal build, NOT in nixpkgs — install it manually into
-  # ~/.local/share/fonts (or a per-host module) for now.
-  fonts.fontconfig.enable = true;
+  # The custom Iosevka families used by Emacs and Ghostty are built from
+  # files/iosevka/private-build-plans.toml in home/fonts.nix. Linux-specific
+  # fonts (BigBlue) and fontconfig setup live in jam-linux.nix.
   home.packages =
     with pkgs;
     [
@@ -36,9 +32,7 @@
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       # Linux-only user packages go here.
-    ]
-    ++ (let bigBlue = (pkgs.nerd-fonts or { }).big-blue-terminal or null;
-        in lib.optional (bigBlue != null) bigBlue);
+    ];
 
   # --------------------------------------------------------------------- git
   programs.git = {

@@ -3,7 +3,7 @@
 # This is the "home" machine: personal git identity, no work tooling.
 { pkgs, lib, ... }:
 {
-  imports = [ ./common.nix ./scripts-linux.nix ];
+  imports = [ ./common.nix ./fonts.nix ./scripts-linux.nix ];
 
   home.username = "jam";
   home.homeDirectory = "/home/jam";
@@ -12,9 +12,13 @@
   # not on a headless box). The desktop environment itself (sway, waybar,
   # dunst, fuzzel) stays system-level via dnf on non-NixOS, since home-manager
   # can't install system services here.
+  # Linux desktop fontconfig setup and the Nerd Font used by
+  # sway/waybar/fuzzel.
+  fonts.fontconfig.enable = true;
   home.packages = with pkgs; [
     # (add Linux-only user packages here as the migration grows)
-  ];
+  ] ++ (let bigBlue = (pkgs.nerd-fonts or { }).big-blue-terminal or null;
+       in lib.optional (bigBlue != null) bigBlue);
 
   # Personal git identity.
   programs.git.userEmail = "3goliad@gmail.com";

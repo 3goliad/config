@@ -99,10 +99,11 @@ dir, so they're handled specially:
 - GUI apps on macOS still on `brew cask` / `mas`.
 - Desktop environment (sway, waybar, dunst, fuzzel) stays system-level via
   `dnf` on non-NixOS — home-manager can't install system services here.
-- The custom **"Iosevka Custom" / "Iosevka Custom Term Slab"** font (used by
-  Emacs and Ghostty) is a personal build, not in nixpkgs. Install it manually
-  into `~/.local/share/fonts` (or a per-host module) for now. The Nerd Font
-  used by sway/waybar/fuzzel *is* installed via Nix.
+- The custom **"Iosevka Custom" / "Iosevka Custom Term Slab"** fonts used by
+  Emacs and Ghostty are built from the committed
+  `files/iosevka/private-build-plans.toml` via `home/fonts.nix`. On Linux
+  they are exposed through fontconfig; on macOS they are linked into
+  `~/Library/Fonts`. BigBlue, used for the Linux UI, is Linux-only.
 - No secrets management yet. When needed, add `sops-nix` or `agenix` as a
   flake input + a module in `common.nix`.
 

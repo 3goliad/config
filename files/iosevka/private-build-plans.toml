@@ -1,0 +1,125 @@
+[collectPlans.IosevkaCustom]
+from = ["IosevkaCustom", "IosevkaCustomTerm", "IosevkaCustomSlab", "IosevkaCustomTermSlab"]
+
+[buildPlans.IosevkaCustom]
+family = "Iosevka Custom"
+spacing = "normal"
+serifs = "sans"
+noCvSs = true
+
+[buildPlans.IosevkaCustom.variants.design]
+one = "base"
+two = "curly-neck-serifed"
+g = "double-storey"
+i = "zshaped"
+
+[buildPlans.IosevkaCustom.variants.italic]
+one = "base"
+two = "curly-neck-serifed"
+g = "double-storey"
+h = "tailed-serifless"
+i = "tailed-serifed"
+m = "top-left-and-bottom-right-serifed"
+n = "tailed-serifless"
+r = "top-serifed"
+x = "curly-serifless"
+
+[buildPlans.IosevkaCustom.weights]
+Light = "default.Light"
+Regular = "default.Regular"
+SemiBold = "default.SemiBold"
+Bold = "default.Bold"
+
+[buildPlans.IosevkaCustom.widths]
+Normal = "default.Normal"
+
+[buildPlans.IosevkaCustom.slopes]
+Upright = "default.Upright"
+Italic = "default.Italic"
+
+[buildPlans.IosevkaCustomTerm]
+family = "Iosevka Custom Term"
+spacing = "term"
+serifs = "sans"
+noCvSs = true
+noLigation = true
+exportGlyphNames = false
+weights.inherits = "buildPlans.IosevkaCustom"
+widths.inherits = "buildPlans.IosevkaCustom"
+slopes.inherits = "buildPlans.IosevkaCustom"
+
+[buildPlans.IosevkaCustomTerm.variants]
+inherits = "buildPlans.IosevkaCustom"
+
+[buildPlans.IosevkaCustomSlab]
+family = "Iosevka Custom Slab"
+spacing = "normal"
+serifs = "slab"
+noCvSs = true
+weights.inherits = "buildPlans.IosevkaCustom"
+widths.inherits = "buildPlans.IosevkaCustom"
+slopes.inherits = "buildPlans.IosevkaCustom"
+
+[buildPlans.IosevkaCustomSlab.variants.design]
+three = "flat-top-serifed"
+zero = "slashed"
+capital-a = "straight-base-serifed"
+capital-k = "curly-serifed"
+capital-r = "standing-serifed"
+capital-y = "straight-serifed"
+a = "double-storey-tailed"
+b = "toothed-motion-serifed"
+d = "tailed-serifed"
+g = "double-storey-open"
+h = "tailed-motion-serifed"
+i = "zshaped"
+l = "tailed-serifed"
+m = "tailed-top-left-serifed"
+n = "tailed-motion-serifed"
+p = "eared-motion-serifed"
+q = "straight-motion-serifed"
+r = "top-serifed"
+s = "unilateral-serifed"
+v = "curly-serifless"
+w = "curly-serifless"
+x = "straight-serifless"
+y = "straight-turn-serifed"
+asterisk = "penta-high"
+underscore = "high"
+dollar = "interrupted"
+micro-sign = "tailed-serifed"
+
+[buildPlans.IosevkaCustomSlab.variants.italic]
+three = "flat-top-serifed"
+seven = "curly-serifed"
+zero = "slashed"
+capital-a = "curly-base-serifed"
+capital-b = "standard-bilateral-serifed"
+capital-g = "toothless-corner-serifed-hooked"
+capital-i = "serifed"
+capital-k = "curly-serifed"
+capital-m = "slanted-sides-hanging-serifed"
+capital-r = "standing-serifed"
+capital-v = "curly-serifed"
+capital-w = "straight-serifed"
+capital-x = "curly-serifed"
+capital-y = "curly-serifed"
+capital-z = "curly-serifed"
+i = "serifed-semi-tailed"
+q = "tailed-motion-serifed"
+v = "cursive-serifless"
+w = "cursive-serifless"
+x = "semi-chancery-curly-serifless"
+
+[buildPlans.IosevkaCustomTermSlab]
+family = "Iosevka Custom Term Slab"
+spacing = "term"
+serifs = "slab"
+noCvSs = true
+noLigation = true
+weights.inherits = "buildPlans.IosevkaCustom"
+widths.inherits = "buildPlans.IosevkaCustom"
+slopes.inherits = "buildPlans.IosevkaCustom"
+
+[buildPlans.IosevkaCustomTermSlab.variants]
+inherits = "buildPlans.IosevkaCustomSlab"

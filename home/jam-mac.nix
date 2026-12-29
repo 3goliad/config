@@ -4,7 +4,7 @@
 # mise work tooling profile, and the uv work index.
 { pkgs, lib, ... }:
 {
-  imports = [ ./common.nix ./scripts-mac.nix ];
+  imports = [ ./common.nix ./fonts.nix ./scripts-mac.nix ];
 
   home.username = "jmaldona";
   home.homeDirectory = "/Users/jmaldona";

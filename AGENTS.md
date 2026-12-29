@@ -14,7 +14,8 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 - `flake.nix` — inputs (nixpkgs + home-manager, both pinned to release-25.05) and the two `homeConfigurations`.
 - `home/common.nix` — shared: packages, fonts, `programs.git`, and every static dotfile. The bulk of the config; edit here by default.
 - `home/jam-linux.nix` / `home/jam-mac.nix` — per-host: username/home directory, git identity, mise work profile (Mac), uv indexes (Mac), and host imports (common + platform scripts).
-- `files/` — verbatim files sourced by `xdg.configFile` / `home.file` (nvim, emacs, sway, waybar, dunst, fuzzel, ghostty, containers, yamllint, editorconfig, `environment.d`, `~/.local/bin` scripts, colima, mise, uv, shell rc files).
+- `files/` — verbatim files sourced by `xdg.configFile` / `home.file` (nvim, emacs, sway, waybar, dunst, fuzzel, ghostty, containers, yamllint, editorconfig, `environment.d`, `~/.local/bin` scripts, colima, mise, uv, shell rc files, and the Iosevka build plan).
+- `home/fonts.nix` — builds the custom Iosevka families from `files/iosevka/private-build-plans.toml`; Linux uses fontconfig, macOS links the TTFs into `~/Library/Fonts`.
 
 ## Conventions
 
