@@ -1,5 +1,4 @@
-# Linux-only personal scripts in ~/.local/bin.
-{ pkgs, ... }:
+{ ... }:
 {
   home.file.".local/bin/gnome-light-dark-mode".source = ../files/local/bin/gnome-light-dark-mode;
   home.file.".local/bin/gnome-light-dark-mode".executable = true;

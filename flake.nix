@@ -30,7 +30,6 @@
         x86_64-linux = "jam@fedora";
         aarch64-darwin = "jmaldona@L2JNR761CM";
       };
-      # Build a home-manager configuration for one host.
       mkHome =
         { system, module }:
         home-manager.lib.homeManagerConfiguration {

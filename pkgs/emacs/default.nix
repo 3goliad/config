@@ -1,7 +1,7 @@
 { pkgs, epkgs }:
 
 {
-  # This is the revision previously pinned in init.el with package-vc.
+  # Previously installed by init.el via package-vc.
   vertico-posframe = epkgs.trivialBuild {
     pname = "vertico-posframe";
     version = "0.9.2";

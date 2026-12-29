@@ -17,9 +17,9 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 ├── flake.nix              inputs, both homeConfigurations, formatter, checks
 ├── treefmt.nix            formatting config (nixfmt, shfmt)
 ├── home/
-│   ├── common.nix         shared packages, fonts, git, static dotfiles
-│   ├── jam-linux.nix      personal git identity, Linux desktop files
-│   ├── jam-mac.nix        work identity, Artifactory indexes, work CLI tools
+│   ├── common.nix         shared packages, git, shell configs, static files, Emacs/pi
+│   ├── jam-linux.nix      personal git identity, Linux desktop configs, fontconfig
+│   ├── jam-mac.nix        work identity, Artifactory index, work CLI tools
 │   ├── fonts.nix          custom Iosevka fonts
 │   ├── hm-profile-add.nix temporary fix for the nix profile warning
 │   └── scripts-*.nix      per-platform scripts
@@ -117,7 +117,8 @@ separately:
 
 ## Not on Nix yet
 
-- macOS GUI apps come from `brew cask` and `mas`.
+- Other macOS GUI apps come from `brew cask` and `mas`; Emacs.app is copied
+  into `~/Applications/Home Manager Apps` by home-manager.
 - The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
 - Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a
   module in `common.nix` when needed.
@@ -141,8 +142,9 @@ nix flake check
   rather than linking a file.
 - Static file: put it under `files/` and reference it from `xdg.configFile`
   (for `~/.config`) or `home.file` (for `$HOME`).
-- Third machine: add `home/jam-<name>.nix` that imports `common.nix`, plus an
-  entry in `homeConfigurations` in `flake.nix`.
+- Third machine: add `home/jam-<name>.nix` that imports `common.nix`, the
+  fonts and scripts modules it needs, plus entries in `hosts` and
+  `homeConfigurations` in `flake.nix`.
 - Update pi: change `version` and the `src.hash` / `modelData.hash` /
   `npmDepsHash` fields in `pkgs/pi-coding-agent.nix` (steps are in the file
   header). Ready-made hashes can be copied from nixos-unstable's copy.

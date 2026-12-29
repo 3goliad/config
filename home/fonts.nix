@@ -1,4 +1,5 @@
-# Custom Iosevka fonts built from the committed build plan.
+# Custom Iosevka families (used by Emacs and Ghostty), built from
+# files/iosevka/private-build-plans.toml.
 {
   config,
   lib,
@@ -14,9 +15,9 @@ let
     "IosevkaCustomTermSlab"
   ];
 
-  # Build all four families in a single derivation, sequentially, with 8
-  # parallel jobs each (~16 GiB RAM peak). Building them as separate
-  # derivations let Nix run them concurrently and saturate all cores.
+  # Build all four families in one derivation, one family at a time with 8
+  # jobs each (~16 GiB RAM peak). Separate derivations let Nix build them
+  # concurrently and exhaust memory.
   iosevkaCustom =
     (pkgs.iosevka.override {
       privateBuildPlan = buildPlan;

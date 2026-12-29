@@ -16,11 +16,11 @@ Formatting and checks run through Nix: `nix fmt` and `nix flake check`.
 
 ## Layout
 
-- Repo root is `~/.config/home-manager` on both machines. `bin/setup.sh` clones there via `CONFIG_DIR`, and `home/common.nix` builds the Emacs out-of-store symlink target from `repoRoot = "${config.xdg.configHome}/home-manager"`. If the checkout moves, both must change.
+- Repo root is `~/.config/home-manager` on both machines. `bin/setup.sh` clones there via `CONFIG_DIR`, and `home/common.nix` builds the Emacs out-of-store symlink target from `${config.xdg.configHome}/home-manager/files/config/emacs`. If the checkout moves, both must change.
 - `flake.nix` — inputs (nixpkgs, home-manager, treefmt-nix; see this file for release branches and `flake.lock` for pinned revisions), both `homeConfigurations`, `formatter`, and `checks`.
 - `treefmt.nix` — formatter configuration used by `nix fmt` and `nix flake check`.
-- `home/common.nix` — shared packages, fonts, `programs.git`, and static dotfiles. Most changes go here.
-- `home/jam-linux.nix` / `home/jam-mac.nix` — per-machine settings: username and home directory, git identity, work CLI tools (Mac), uv indexes (Mac), and imports of common plus platform scripts.
+- `home/common.nix` — shared packages, `programs.git`, shell configs, static dotfiles, Emacs and pi modules. Most changes go here.
+- `home/jam-linux.nix` / `home/jam-mac.nix` — per-machine settings: username and home directory, git identity, Linux desktop configs and fontconfig (Linux), work CLI tools and uv index (Mac). Both import common, fonts, and their platform scripts module.
 - `files/` — files linked by `xdg.configFile` / `home.file`: nvim, emacs, sway, waybar, dunst, fuzzel, containers, yamllint, `environment.d`, `~/.local/bin` scripts, colima, shell rc files, and the Iosevka build plan.
 - `home/hm-profile-add.nix` — temporary fix for Nix 2.35 renaming `nix profile install` to `nix profile add`. It rewrites home-manager's `installPackages` activation step to use `add` when available and `install` otherwise. Evaluation warns once home-manager uses `add` upstream; delete the file then.
 - `pkgs/emacs/` — pinned Emacs package definitions (currently `vertico-posframe` at a specific git revision), built by `pkgs/emacs/default.nix` with `epkgs.trivialBuild`.
@@ -35,6 +35,6 @@ Formatting and checks run through Nix: `nix fmt` and `nix flake check`.
   - pi agent uses `programs.pi-coding-agent` with `mutableSettings = true`: declared settings are merged into the writable `settings.json` on activation; auth, sessions, and caches are unmanaged. Keep pi installed through Nix: a self-install under `~/.pi/agent/bin` and `~/.pi/agent/install` (created by `pi update` or the curl installer, and linked from `~/bin/pi`) comes before `~/.nix-profile/bin` in `$PATH` and shadows the packaged version.
   - nvim's `vim.pack` lock file is not shipped; `init.lua` pins plugin versions inline.
 - Two `home.file` or `xdg.configFile` entries cannot target the same path. Use per-machine modules for overrides.
-- Dev tools (node, python, ruff, uv, ty, formatters) are global `home.packages`; per-project versions use a flake/shell.nix devShell with nix-direnv (`.envrc` with `use flake` or `use nix`). macOS GUI apps stay on `brew cask` / `mas`. The desktop environment (sway/waybar/dunst/fuzzel) stays on system `dnf`.
+- Dev tools (node, python, ruff, uv, ty, formatters) are global `home.packages`; per-project versions use a flake/shell.nix devShell with nix-direnv (`.envrc` with `use flake` or `use nix`). Other macOS GUI apps stay on `brew cask` / `mas` (Emacs.app is the exception, copied by home-manager). The desktop environment (sway/waybar/dunst/fuzzel) stays on system `dnf`.
 - `home.stateVersion` is set once on first switch and must not change.
 - No secrets are stored in this repo; the two machines use different credentials. When needed, add `sops-nix` or `agenix`.

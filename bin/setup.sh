@@ -18,8 +18,8 @@
 set -eu
 
 CONFIG_REPO="${CONFIG_REPO:-https://github.com/3goliad/config.git}"
-# Kept under ~/.config so a plain `home-manager switch --flake .#<host>` works
-# from the checkout, and so there is one canonical location across hosts.
+# Under ~/.config so a bare `home-manager switch` finds the flake, matching
+# the Emacs symlink target in home/common.nix.
 CONFIG_DIR="${CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/home-manager}"
 
 log() { printf '\033[1;34m[setup]\033[0m %s\n' "$*"; }
