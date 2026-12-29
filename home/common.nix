@@ -178,6 +178,51 @@ in
   home.file.".local/bin/devcontainer-enter".source = ../files/local/bin/devcontainer-enter;
   home.file.".local/bin/devcontainer-enter".executable = true;
 
+  # --------------------------------------------------------------- emacs
+  # Emacs comes from Nixpkgs (31.1) with packages from Nixpkgs and local
+  # libraries built from pkgs/emacs. Config itself stays in files/config/emacs.
+  programs.emacs = {
+    enable = true;
+    package = pkgs.emacs;
+    extraPackages =
+      epkgs:
+      let
+        local = import ../pkgs/emacs {
+          inherit pkgs epkgs;
+        };
+      in
+      (with epkgs; [
+        smartparens
+        vertico
+        vertico-posframe
+        orderless
+        marginalia
+        consult
+        embark
+        embark-consult
+        corfu
+        transient
+        magit
+        forge
+        diff-hl
+        ghostel
+        highlight-quoted
+        exec-path-from-shell
+        flexoki-themes
+        groovy-mode
+        jenkinsfile-mode
+        apheleia
+        agent-shell
+        evil
+        evil-keypad
+        evil-collection
+        evil-ghostel
+        meow
+        meow-tree-sitter
+      ])
+      ++ builtins.attrValues local;
+  };
+
   # ------------------------------------------------------------- pi agent
   # Pi writes settings.json itself, so keep it mutable while merging the
   # declared settings on activation (no one-time seeding).

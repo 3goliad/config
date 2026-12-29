@@ -9,16 +9,8 @@
 ;; Always load newest byte code
 (setq load-prefer-newer t)
 
-(require 'package)
-(setq package-archives
-      '(("melpa" . "https://melpa.org/packages/")
-        ;; ("melpa-stable" .  "https://stable.melpa.org/packages/")
-        ("gnu" . "https://elpa.gnu.org/packages/")
-        ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
-(package-initialize)
-
+(require 'use-package)
 (setq use-package-verbose t)
-(setq package-install-upgrade-built-in t)
 
 ;; Fonts and display
 (set-face-attribute
@@ -50,8 +42,7 @@
 
 (load (expand-file-name "lisp/settings" user-emacs-directory))
 
-;; Local packages in user-lisp/ are on load-path via prepare-user-lisp, but its
-;; byte-compilation and autoload scraping are disabled to keep the repo clean.
+;; Local packages from pkgs/emacs are byte-compiled by Nix and on load-path.
 (require 'hcl-ts-mode)
 (require 'opentofu-mode)
 (require 'taskspaces)
@@ -70,7 +61,6 @@
 
 ;; Maintain balanced parentheses
 (use-package smartparens
-  :ensure t
   :hook
   ((prog-mode . smartparens-mode)
    (text-mode . smartparens-mode)
@@ -86,23 +76,16 @@
 
 ;; A nice completion system
 (use-package vertico
-  :ensure t
-  :pin melpa
   :config
   (vertico-mode))
 
 ;; Show vertico in a child frame instead of the minibuffer
 (use-package vertico-posframe
-  :ensure t
-  :vc (:url "https://github.com/tumashu/vertico-posframe"
-            :rev "bc0d9caf16ecf48605a3f156b8cc559c51959b15")
   :config
   (vertico-posframe-mode))
 
 ;; Use the `orderless' completion style.
 (use-package orderless
-  :ensure t
-  :pin melpa
   :custom
   ;; Configure a custom style dispatcher (see the Consult wiki)
   ;; (orderless-style-dispatchers '(+orderless-consult-dispatch orderless-affix-dispatch))
@@ -114,15 +97,11 @@
 
 ;; Rich annotations in the minibuffer (docstrings, file sizes, etc.)
 (use-package marginalia
-  :ensure t
-  :pin melpa
   :init
   (marginalia-mode))
 
 ;; Cool completing commands, replacing some default ones
 (use-package consult
-  :ensure t
-  :pin melpa
   :config
   (keymap-substitute project-prefix-map #'project-find-regexp #'consult-ripgrep)
   (cl-nsubstitute-if
@@ -131,7 +110,6 @@
    project-switch-commands))
 
 (use-package embark
-  :ensure t
   :bind (("C-." . embark-act)
          ("M-." . embark-dwim))
   :config
@@ -141,12 +119,10 @@
                  (window-parameters (mode-line-format . none)))))
 
 (use-package embark-consult
-  :ensure t
   :defer t)
 
 ;; Code completion
 (use-package corfu
-  :ensure t
   :custom
   (corfu-auto t)
   (corfu-auto-delay 0.25)
@@ -159,12 +135,10 @@
   (corfu-history-mode))
 
 ;; Temporary menus, important for Magit
-(use-package transient
-  :ensure t)
+(use-package transient)
 
 ;; Document & Knowledge system
 (use-package org
-  :ensure t
   :hook ((org-mode . visual-line-mode))
   :custom
   (org-directory "~/Work/org")
@@ -179,8 +153,6 @@
 
 ;; Great Git UI
 (use-package magit
-  :ensure t
-  :pin melpa
   :custom
   (magit-define-global-key-bindings nil)
   :config
@@ -188,20 +160,16 @@
   (require 'forge))
 
 (use-package forge
-  :ensure t
-  :pin melpa
   :after magit)
 
 ;; Show VC changes in gutter
 (use-package diff-hl
-  :ensure t
   :config
   (global-diff-hl-mode)
   (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
 
 ;; Terminal emulator
 (use-package ghostel
-  :ensure t
   :config
   (add-hook 'ghostel-mode-hook
             (lambda ()
@@ -210,12 +178,10 @@
     (setq ghostel-shell "/opt/homebrew/bin/bash")))
 
 (use-package project
-  :ensure nil
   :config
   (setq project-switch-commands 'project-find-file))
 
 (use-package taskspaces
-  :ensure nil
   :defer t
   :after org
   ;; :custom
@@ -223,14 +189,12 @@
   :bind ([remap project-switch-project] . taskspaces-switch-project))
 
 (use-package highlight-quoted
-  :ensure t
   :hook
   ((emacs-lisp-mode . highlight-quoted-mode)))
 
 ;; GUI Emacs on macOS doesn't inherit the environment from the shell, so
 ;; we'll launch shells to borrow their environment
 (use-package exec-path-from-shell
-  :ensure t
   :defer t)
 
 (when (eq system-type 'darwin)
@@ -240,7 +204,6 @@
 ;;;; Eldoc
 
 (use-package eldoc
-  :ensure nil
   :init
   (global-eldoc-mode)
   :custom
@@ -251,7 +214,6 @@
 ;;;; Theme
 
 (use-package flexoki-themes
-  :ensure t
   :config
   (load-theme 'flexoki-themes-dark t))
 
@@ -286,15 +248,12 @@
   (setq eglot-extend-to-xref t))
 
 ;;;; Groovy and Jenkins
-(use-package groovy-mode
-  :ensure t)
-(use-package jenkinsfile-mode
-  :ensure t)
+(use-package groovy-mode)
+(use-package jenkinsfile-mode)
 
 ;;;; Linting
 
 (use-package flymake
-  :ensure nil
   :hook
   (emacs-lisp-mode)
   :custom
@@ -307,7 +266,6 @@
 ;;;; Formatting
 
 (use-package apheleia
-  :ensure t
   :defer t
   :hook
   ((emacs-lisp-mode . apheleia-mode))
@@ -315,7 +273,6 @@
 
 ;;;; conf-mode
 (use-package conf-mode
-  :ensure nil
   :defer t
   :config
   ;; conf-mode maps conf-space-keywords to both C-c SPC and C-c C-s,
@@ -326,9 +283,7 @@
 ;;;; AI
 
 (use-package agent-shell
-  :ensure t
-  :defer t
-  :pin melpa)
+  :defer t)
 
 ;;;; Keybinds
 
@@ -374,7 +329,6 @@
 
 ;;;; Markdown
 (use-package markdownlint-cli2-flymake
-  :ensure nil
   :config
   (add-hook 'markdown-mode-hook #'flymake-mode)
   (add-hook 'markdown-mode-hook

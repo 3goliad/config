@@ -5,20 +5,16 @@
 ;;; very early during startup.
 
 ;; --- Nix: redirect disposable Emacs state out of the config repo ---
-;; Disposable state Emacs wants to write (elpa packages, eln-cache, recentf,
-;; history, autosaves, project list, forge database, org clock) lives under
+;; Disposable state Emacs wants to write (eln-cache, recentf, history,
+;; autosaves, project list, forge database, org clock) lives under
 ;; ~/.local/state/emacs rather than the config repo. custom.el stays in the
 ;; repo-backed config directory.
 (defvar jam/state-dir
   (expand-file-name
    (concat (or (getenv "XDG_STATE_HOME") "~/.local/state") "/emacs")))
 (make-directory jam/state-dir t)
-(setq package-user-dir (expand-file-name "elpa" jam/state-dir))
 ;; Native compilation output (eln-cache) also lives in the state dir.
 (startup-redirect-eln-cache (expand-file-name "eln-cache/" jam/state-dir))
-;; Emacs 31 byte-compiles user-lisp/ and writes its autoloads in place. Keep
-;; the checkout clean; local packages are required explicitly in init.el.
-(setq user-lisp-auto-scrape nil)
 
 ;; Raise the garbage collection threshold as high as possible for the duration
 ;; of startup, so we don't pay for repeated collections while a lot of code is
@@ -63,10 +59,6 @@
 
 ;; Let frames resize smoothly in sub-char increments
 (setq frame-resize-pixelwise t)
-
-;; Native-compile packages when they are installed rather than lazily on first
-;; load, so you don't hit compilation pauses while working.
-(setq package-native-compile t)
 
 ;; GUI Emacs on macOS doesn't inherit the environment from the shell, so
 ;; without LANG it ends up in the "C" locale, which breaks things like

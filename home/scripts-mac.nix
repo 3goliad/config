@@ -4,8 +4,6 @@
 # machine is added.
 { pkgs, ... }:
 {
-  home.file.".local/bin/emacs".source = ../files/local/bin/emacs;
-  home.file.".local/bin/emacs".executable = true;
   home.file.".local/bin/macos-dump-certificates".source = ../files/local/bin/macos-dump-certificates;
   home.file.".local/bin/macos-dump-certificates".executable = true;
 

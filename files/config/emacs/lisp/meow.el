@@ -2,13 +2,9 @@
 ;;; Code:
 
 (use-package meow-tree-sitter
-  :pin melpa
-  :ensure t
   :defer t)
 
 (use-package meow
-  :pin melpa
-  :ensure t
   :config
   (require 'meow-tree-sitter)
   (setq meow-cheatsheet-layout meow-cheatsheet-layout-qwerty)

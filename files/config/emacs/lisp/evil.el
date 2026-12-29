@@ -1,7 +1,6 @@
 ;;; -*- lexical-binding: t -*-
 
 (use-package evil
-  :ensure t
   :init
   (setq evil-want-C-d-scroll nil)
   (setq evil-want-C-w-delete nil)
@@ -27,13 +26,11 @@
   )
 
 (use-package evil-keypad
-  :ensure t
   :after (evil)
   :config
   (evil-keypad-global-mode 1))
 
 (use-package evil-collection
-  :ensure t
   :after (evil)
   :config
   (delq 'evil-ghostel evil-collection-mode-list)
@@ -49,6 +46,5 @@
 ;;   (evil-collection-magit-setup))
 
 (use-package evil-ghostel
-  :ensure t
   :after (ghostel evil)
   :hook (ghostel-mode . evil-ghostel-mode))
