@@ -3,7 +3,11 @@
 # This is the "home" machine: personal git identity, no work tooling.
 { pkgs, lib, ... }:
 {
-  imports = [ ./common.nix ./fonts.nix ./scripts-linux.nix ];
+  imports = [
+    ./common.nix
+    ./fonts.nix
+    ./scripts-linux.nix
+  ];
 
   home.username = "jam";
   home.homeDirectory = "/home/jam";
@@ -22,10 +26,17 @@
   # Linux desktop fontconfig setup and the Nerd Font used by
   # sway/waybar/fuzzel.
   fonts.fontconfig.enable = true;
-  home.packages = with pkgs; [
-    # (add Linux-only user packages here as the migration grows)
-  ] ++ (let bigBlue = (pkgs.nerd-fonts or { }).big-blue-terminal or null;
-       in lib.optional (bigBlue != null) bigBlue);
+  home.packages =
+    with pkgs;
+    [
+      # (add Linux-only user packages here as the migration grows)
+    ]
+    ++ (
+      let
+        bigBlue = (pkgs.nerd-fonts or { }).big-blue-terminal or null;
+      in
+      lib.optional (bigBlue != null) bigBlue
+    );
 
   # Personal git identity.
   programs.git.settings.user.email = "3goliad@gmail.com";

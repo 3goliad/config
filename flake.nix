@@ -7,25 +7,50 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { self, nixpkgs, home-manager, ... }@inputs:
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      treefmt-nix,
+      ...
+    }@inputs:
     let
+      systems = [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
+      hosts = {
+        x86_64-linux = "jam@fedora";
+        aarch64-darwin = "jmaldona@L2JNR761CM";
+      };
       # Build a home-manager configuration for one host.
       mkHome =
         { system, module }:
         home-manager.lib.homeManagerConfiguration {
           pkgs = import nixpkgs {
             inherit system;
-            config.allowUnfreePredicate =
-              pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "github-copilot-cli" ];
+            config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "github-copilot-cli" ];
           };
           extraSpecialArgs = { inherit inputs; };
           modules = [ module ];
         };
+      treefmtEval = system: treefmt-nix.lib.evalModule nixpkgs.legacyPackages.${system} ./treefmt.nix;
     in
     {
+      formatter = nixpkgs.lib.genAttrs systems (system: (treefmtEval system).config.build.wrapper);
+
+      checks = nixpkgs.lib.genAttrs systems (system: {
+        formatting = (treefmtEval system).config.build.check self;
+        home-configuration = self.homeConfigurations.${hosts.${system}}.activationPackage;
+      });
+
       homeConfigurations = {
         "jam@fedora" = mkHome {
           system = "x86_64-linux";

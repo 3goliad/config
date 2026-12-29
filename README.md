@@ -14,7 +14,8 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 
 ```
 ~/.config/home-manager/
-├── flake.nix              inputs and both homeConfigurations
+├── flake.nix              inputs, both homeConfigurations, formatter, checks
+├── treefmt.nix            formatting config (nixfmt, shfmt)
 ├── home/
 │   ├── common.nix         shared packages, fonts, git, static dotfiles
 │   ├── jam-linux.nix      personal git identity, Linux desktop files
@@ -111,6 +112,17 @@ separately:
 - The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
 - Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a
   module in `common.nix` when needed.
+
+## Formatting and checks
+
+Run these before committing:
+
+```
+nix fmt
+nix flake check
+```
+
+`nix fmt` formats Nix and shell files with treefmt (nixfmt and shfmt). `nix flake check` verifies formatting and builds the current host's activation package. Run it on each host; by default it checks only the local system.
 
 ## Editing
 

@@ -2,9 +2,18 @@
 #
 # This is the "work" machine: Gartner git identity, work CLI tools,
 # Artifactory indexes, and the uv work index.
-{ config, pkgs, lib, ... }:
 {
-  imports = [ ./common.nix ./fonts.nix ./scripts-mac.nix ];
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
+  imports = [
+    ./common.nix
+    ./fonts.nix
+    ./scripts-mac.nix
+  ];
 
   home.username = "jmaldona";
   home.homeDirectory = "/Users/jmaldona";
@@ -12,10 +21,8 @@
   # Colima (macOS container VM) using the XDG config directory. Colima is
   # still system-installed; only its config files are managed here.
   home.sessionVariables.COLIMA_HOME = "${config.xdg.configHome}/colima";
-  xdg.configFile."colima/default/colima.yaml".source =
-    ../files/colima/default/colima.yaml;
-  xdg.configFile."colima/_templates/default.yaml".source =
-    ../files/colima/_templates/default.yaml;
+  xdg.configFile."colima/default/colima.yaml".source = ../files/colima/default/colima.yaml;
+  xdg.configFile."colima/_templates/default.yaml".source = ../files/colima/_templates/default.yaml;
 
   # Work git identity.
   programs.git.settings.user.email = "javier.maldonado@gartner.com";

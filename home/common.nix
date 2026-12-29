@@ -3,7 +3,12 @@
 # This file owns packages, fonts, git, and every static config file that is
 # identical across machines. Host-specific differences live in the per-host
 # modules (jam-linux.nix / jam-mac.nix), which `imports` this file.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 # Where this repository is checked out on every host. It lives under
 # ~/.config so home-manager finds it by convention; keep it in sync with
@@ -101,22 +106,21 @@ in
 
   # ~/.profile is rendered (the original was a chezmoi template with a
   # Linux-only line).
-  home.file.".profile".text =
-    ''
-      #!/bin/sh
-      export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
-      export EDITOR=nvim
-      export TERMINAL=ghostty
-      export SHELL=/bin/bash
-    ''
-    + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
-      export _JAVA_AWT_WM_NONREPARENTING=1
-    ''
-    + ''
+  home.file.".profile".text = ''
+    #!/bin/sh
+    export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
+    export EDITOR=nvim
+    export TERMINAL=ghostty
+    export SHELL=/bin/bash
+  ''
+  + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+    export _JAVA_AWT_WM_NONREPARENTING=1
+  ''
+  + ''
 
-      # Force ty to remember that I use uv
-      export TY_UV=1
-    '';
+    # Force ty to remember that I use uv
+    export TY_UV=1
+  '';
 
   # systemd user environment (mirrors ~/.profile, like the chezmoi setup did).
   xdg.configFile."environment.d/10-dot_profile.conf".source =
@@ -149,17 +153,16 @@ in
       "window-padding-balance" = true;
       "window-padding-color" = "extend";
       "window-inherit-working-directory" = false;
-    } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+    }
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       command = "/opt/homebrew/bin/bash -l";
     };
   };
 
-  xdg.configFile."containers/containers.conf".source =
-    ../files/config/containers/containers.conf;
+  xdg.configFile."containers/containers.conf".source = ../files/config/containers/containers.conf;
 
   xdg.configFile."yamllint/config".source = ../files/config/yamllint/config;
-  xdg.configFile."yamllint/.dir-locals.el".source =
-    ../files/config/yamllint/.dir-locals.el;
+  xdg.configFile."yamllint/.dir-locals.el".source = ../files/config/yamllint/.dir-locals.el;
 
   # uv base config; the work host adds its Artifactory settings in jam-mac.nix.
   programs.uv = {

@@ -2,10 +2,12 @@
 
 Nix flake and home-manager configuration for two machines (`jam@fedora`,
 `jmaldona@L2JNR761CM`), replacing chezmoi and mise for user-level setup.
-There is no build, test, or lint suite; check changes with Nix.
+Formatting and checks run through Nix: `nix fmt` and `nix flake check`.
 
 ## Commands
 
+- `nix fmt` — format Nix and shell files with treefmt (nixfmt and shfmt, configured in `treefmt.nix`)
+- `nix flake check` — verify formatting and build the current host's activation package (run on each host; it checks only the current system)
 - `nix build '.#homeConfigurations."jam@fedora".activationPackage' --dry-run` — evaluate the Linux config without installing it
 - `nix build '.#homeConfigurations."jmaldona@L2JNR761CM".activationPackage' --dry-run` — same for macOS
 - `home-manager switch` — apply the config from any directory. Home-manager uses the flake at `~/.config/home-manager` and picks the configuration whose name is `$USER@hostname`. If the repo is elsewhere or the hostname does not match, pass `--flake .#<name>` explicitly. Activation stops on conflicting pre-existing files instead of moving them aside.
@@ -15,7 +17,8 @@ There is no build, test, or lint suite; check changes with Nix.
 ## Layout
 
 - Repo root is `~/.config/home-manager` on both machines. `bin/setup.sh` clones there via `CONFIG_DIR`, and `home/common.nix` builds the Emacs out-of-store symlink target from `repoRoot = "${config.xdg.configHome}/home-manager"`. If the checkout moves, both must change.
-- `flake.nix` — inputs (nixpkgs and home-manager; see this file for release branches and `flake.lock` for pinned revisions) and both `homeConfigurations`.
+- `flake.nix` — inputs (nixpkgs, home-manager, treefmt-nix; see this file for release branches and `flake.lock` for pinned revisions), both `homeConfigurations`, `formatter`, and `checks`.
+- `treefmt.nix` — formatter configuration used by `nix fmt` and `nix flake check`.
 - `home/common.nix` — shared packages, fonts, `programs.git`, and static dotfiles. Most changes go here.
 - `home/jam-linux.nix` / `home/jam-mac.nix` — per-machine settings: username and home directory, git identity, work CLI tools (Mac), uv indexes (Mac), and imports of common plus platform scripts.
 - `files/` — files linked by `xdg.configFile` / `home.file`: nvim, emacs, sway, waybar, dunst, fuzzel, containers, yamllint, `environment.d`, `~/.local/bin` scripts, colima, shell rc files, and the Iosevka build plan.

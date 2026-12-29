@@ -29,9 +29,18 @@ err() { printf '\033[1;31m[setup error]\033[0m %s\n' "$*" >&2; }
 # 1. Detect the platform and pick a home-manager configuration name.
 # ---------------------------------------------------------------------------
 case "$(uname -s)" in
-  Linux*)  OS=linux;  DEFAULT_HM_CONFIG="jam@fedora" ;;
-  Darwin*) OS=darwin; DEFAULT_HM_CONFIG="jmaldona@L2JNR761CM" ;;
-  *) err "unsupported OS: $(uname -s)"; exit 1 ;;
+    Linux*)
+        OS=linux
+        DEFAULT_HM_CONFIG="jam@fedora"
+        ;;
+    Darwin*)
+        OS=darwin
+        DEFAULT_HM_CONFIG="jmaldona@L2JNR761CM"
+        ;;
+    *)
+        err "unsupported OS: $(uname -s)"
+        exit 1
+        ;;
 esac
 HM_CONFIG="${HM_CONFIG:-$DEFAULT_HM_CONFIG}"
 log "platform=$OS  configuration=$HM_CONFIG"
@@ -41,25 +50,25 @@ log "platform=$OS  configuration=$HM_CONFIG"
 # ---------------------------------------------------------------------------
 # Make the Nix profile available even in a bare curl|sh shell.
 for d in "$HOME/.nix-profile/bin" "/nix/var/nix/profiles/default/bin"; do
-  [ -d "$d" ] && PATH="$d:$PATH"
+    [ -d "$d" ] && PATH="$d:$PATH"
 done
 export PATH
 
 if ! command -v nix >/dev/null 2>&1; then
-  log "Nix not found; installing via the Determinate Systems installer"
-  # The Determinate installer is idempotent and works on both Linux and macOS.
-  sh -c "$(curl -fsSL https://install.determinate.systems/nix)" -- install
-  # The installer may require a new shell to see Nix. Source its profile hooks.
-  for f in \
-    "$HOME/.nix-profile/etc/profile.d/nix.sh" \
-    /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh \
-    /etc/profile.d/nix.sh; do
-    [ -f "$f" ] && . "$f"
-  done
-  if ! command -v nix >/dev/null 2>&1; then
-    err "Nix still not on PATH after install. Open a new shell and re-run."
-    exit 1
-  fi
+    log "Nix not found; installing via the Determinate Systems installer"
+    # The Determinate installer is idempotent and works on both Linux and macOS.
+    sh -c "$(curl -fsSL https://install.determinate.systems/nix)" -- install
+    # The installer may require a new shell to see Nix. Source its profile hooks.
+    for f in \
+        "$HOME/.nix-profile/etc/profile.d/nix.sh" \
+        /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh \
+        /etc/profile.d/nix.sh; do
+        [ -f "$f" ] && . "$f"
+    done
+    if ! command -v nix >/dev/null 2>&1; then
+        err "Nix still not on PATH after install. Open a new shell and re-run."
+        exit 1
+    fi
 fi
 
 # Enable flakes + nix-command for this bootstrap process without writing
@@ -72,29 +81,29 @@ log "enabling nix-command + flakes for this setup run via NIX_CONFIG"
 # 3. Clone or update the config repo.
 # ---------------------------------------------------------------------------
 if [ -d "$CONFIG_DIR/.git" ]; then
-  log "updating $CONFIG_DIR"
-  git -C "$CONFIG_DIR" pull --ff-only || \
-    err "pull failed (local changes?) — resolve and re-run"
+    log "updating $CONFIG_DIR"
+    git -C "$CONFIG_DIR" pull --ff-only \
+        || err "pull failed (local changes?) — resolve and re-run"
 else
-  log "cloning $CONFIG_REPO -> $CONFIG_DIR"
-  mkdir -p "$(dirname "$CONFIG_DIR")"
-  git clone "$CONFIG_REPO" "$CONFIG_DIR"
+    log "cloning $CONFIG_REPO -> $CONFIG_DIR"
+    mkdir -p "$(dirname "$CONFIG_DIR")"
+    git clone "$CONFIG_REPO" "$CONFIG_DIR"
 fi
 
 # ---------------------------------------------------------------------------
 # 4. Install the home-manager command into the Nix profile (once).
 # ---------------------------------------------------------------------------
 if ! command -v home-manager >/dev/null 2>&1; then
-  log "installing home-manager into the Nix profile"
-  nix profile install github:nix-community/home-manager/release-26.11
-  for d in "$HOME/.nix-profile/bin" "/nix/var/nix/profiles/default/bin"; do
-    [ -d "$d" ] && PATH="$d:$PATH"
-  done
-  export PATH
+    log "installing home-manager into the Nix profile"
+    nix profile install github:nix-community/home-manager/release-26.11
+    for d in "$HOME/.nix-profile/bin" "/nix/var/nix/profiles/default/bin"; do
+        [ -d "$d" ] && PATH="$d:$PATH"
+    done
+    export PATH
 fi
 if ! command -v home-manager >/dev/null 2>&1; then
-  err "home-manager not found on PATH after install. Open a new shell and re-run."
-  exit 1
+    err "home-manager not found on PATH after install. Open a new shell and re-run."
+    exit 1
 fi
 
 # ---------------------------------------------------------------------------
