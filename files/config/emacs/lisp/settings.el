@@ -33,7 +33,9 @@
       project-list-file (expand-file-name "projects.eld" jam/state-dir)
       forge-database-file (expand-file-name "forge-database.sqlite" jam/state-dir)
       org-clock-persist-file (expand-file-name "org-clock-save.el" jam/state-dir)
-      tramp-persistency-file-name (expand-file-name "tramp" jam/state-dir))
+      tramp-persistency-file-name (expand-file-name "tramp" jam/state-dir)
+      transient-history-file (expand-file-name "transient/history.el" jam/state-dir)
+      transient-values-file (expand-file-name "transient/values.el" jam/state-dir))
 (recentf-mode)
 (savehist-mode)
 

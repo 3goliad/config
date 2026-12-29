@@ -97,7 +97,7 @@ separately:
   `vertico-posframe`). Config itself is the mutable `~/.config/emacs` link to
   `files/config/emacs`. `early-init.el` and `lisp/settings.el` send disposable
   state (`eln-cache`, `recentf`, `savehist`, autosaves, `projects.eld`,
-  `forge-database.sqlite`, `org-clock-save.el`, `tramp`) to `~/.local/state/emacs`.
+  `forge-database.sqlite`, `org-clock-save.el`, `tramp`, `transient/history.el`, `transient/values.el`) to `~/.local/state/emacs`.
   `custom.el` stays in the repo. Local Elisp under
   `files/config/emacs/user-lisp/` is byte-compiled and autoloaded in place by
   Emacs 31; generated `.elc` files and `.user-lisp-autoloads.el` are

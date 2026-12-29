@@ -13,6 +13,7 @@
   (expand-file-name
    (concat (or (getenv "XDG_STATE_HOME") "~/.local/state") "/emacs")))
 (make-directory jam/state-dir t)
+(make-directory (expand-file-name "transient" jam/state-dir) t)
 ;; Native compilation output (eln-cache) also lives in the state dir.
 (startup-redirect-eln-cache (expand-file-name "eln-cache/" jam/state-dir))
 
