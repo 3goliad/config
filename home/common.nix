@@ -191,6 +191,7 @@
         meow
         meow-tree-sitter
         nix-mode
+        envrc
       ])
       ++ builtins.attrValues local;
   };

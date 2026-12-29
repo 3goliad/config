@@ -55,8 +55,17 @@ done
 export PATH
 
 if ! command -v nix >/dev/null 2>&1; then
+    if [ "$OS" = darwin ]; then
+        # Upstream Nix does not support single-user mode on macOS, and the
+        # Determinate package installer is the supported way to get the
+        # multi-user daemon. Do not try to install Nix behind the user's back.
+        err "Nix not found on macOS. Install Determinate Nix from the package installer first:"
+        err "  https://install.determinate.systems/determinate-pkg/stable/Universal"
+        err "Then re-run this script."
+        exit 1
+    fi
     log "Nix not found; installing via the Determinate Systems installer"
-    # The Determinate installer is idempotent and works on both Linux and macOS.
+    # The Determinate installer is idempotent; on Linux it sets up multi-user Nix.
     sh -c "$(curl -fsSL https://install.determinate.systems/nix)" -- install
     # The installer may require a new shell to see Nix. Source its profile hooks.
     for f in \

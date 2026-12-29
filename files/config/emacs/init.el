@@ -333,6 +333,11 @@
 ;;;; Nix
 (use-package nix-mode)
 
+;;;; direnv
+(use-package envrc
+  :config
+  (envrc-global-mode))
+
 
 ;; config changes made through the customize UI are stored in the repo-backed,
 ;; writable ~/.config/emacs directory (and versioned alongside the config).
