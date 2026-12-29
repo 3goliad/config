@@ -41,11 +41,10 @@ curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | 
 
 The script installs Nix (if missing), enables flakes, clones this repo to
 `~/config`, installs `home-manager`, and runs
-`home-manager switch --flake ~/config#<host> --backup`.
+`home-manager switch --flake ~/config#<host>`.
 
-`--backup` renames any pre-existing file that's in the way to `<name>.backup`,
-so this is safe to run over a machine that still has chezmoi applied. Review
-the `*.backup` files afterwards and delete them.
+Pre-existing files that conflict with managed paths are left untouched and
+cause the switch to fail, so each collision can be resolved deliberately.
 
 To re-apply after editing config:
 

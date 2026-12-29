@@ -6,7 +6,7 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 
 - `nix build '.#homeConfigurations."jam@fedora".activationPackage' --dry-run` — type-check the Linux config without installing
 - `nix build '.#homeConfigurations."jmaldona@L2JNR761CM".activationPackage' --dry-run` — same for macOS
-- `home-manager switch --flake .#jam@fedora --backup` — apply to this host (use `jmaldona@L2JNR761CM` on macOS). `--backup` renames pre-existing conflicting files to `*.backup` instead of failing.
+- `home-manager switch --flake .#jam@fedora` — apply to this host (use `jmaldona@L2JNR761CM` on macOS). Conflicting pre-existing files cause the switch to fail instead of being moved aside.
 - `sh bin/setup.sh` — idempotent bootstrap (installs Nix + home-manager if missing, clones/updates this repo, applies). Also usable as `curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | sh`.
 
 ## Layout

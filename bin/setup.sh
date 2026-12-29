@@ -103,16 +103,13 @@ fi
 # ---------------------------------------------------------------------------
 # 5. Apply the configuration.
 # ---------------------------------------------------------------------------
-# `--backup` renames any pre-existing conflicting file/dir to <name>.backup
-# instead of failing. This makes the first run safe on a machine that still
-# has chezmoi (or hand-written) files in place; subsequent runs are no-ops
-# for files already managed by home-manager.
-log "running: home-manager switch --flake $CONFIG_DIR#$HM_CONFIG --backup"
-home-manager switch --flake "$CONFIG_DIR#$HM_CONFIG" --backup
+# Fail on pre-existing conflicting files/directories instead of moving them
+# aside automatically, so each collision can be resolved deliberately.
+log "running: home-manager switch --flake $CONFIG_DIR#$HM_CONFIG"
+home-manager switch --flake "$CONFIG_DIR#$HM_CONFIG"
 
 # ---------------------------------------------------------------------------
 # 6. Done.
 # ---------------------------------------------------------------------------
 log "done. Restart your shell (or log out/in) so the new PATH and profile take effect."
-log "Existing files that were in the way are now alongside as *.backup; review and remove them."
 log "Next time: 'home-manager switch --flake ~/config#$HM_CONFIG'"
