@@ -4,10 +4,10 @@
 ;;; which makes it the right place for a few settings that have to be applied
 ;;; very early during startup.
 
-;; --- Nix: redirect writable Emacs state out of the read-only config dir ---
-;; ~/.config/emacs is a symlink into the Nix store and is immutable, so all
-;; state Emacs wants to write (elpa packages, customizations, recentf, history,
-;; autosaves) must live under ~/.local/state/emacs instead.
+;; --- Nix: redirect disposable Emacs state out of the config repo ---
+;; Disposable state Emacs wants to write (elpa packages, recentf, history,
+;; autosaves) lives under ~/.local/state/emacs rather than the config repo.
+;; custom.el stays in the repo-backed config directory.
 (defvar jam/state-dir
   (expand-file-name
    (concat (or (getenv "XDG_STATE_HOME") "~/.local/state") "/emacs")))

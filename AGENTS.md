@@ -20,7 +20,7 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 
 - **Static dotfiles are verbatim symlinks into the Nix store** (immutable, rollback-able) via `xdg.configFile` / `home.file`. Add a program's config here unless home-manager has a module for it — in which case prefer `programs.<x>` / `services.<x>`.
 - **The Nix store is read-only.** Apps that write to their config dir need special handling:
-  - Emacs (`~/.config/emacs` is immutable): `early-init.el` redirects `package-user-dir`, `custom-file`, `recentf`, `savehist`, autosaves to `~/.local/state/emacs`. An activation script seeds `custom.el` there from the committed `files/config/emacs/custom.el` on first run.
+  - Emacs: `~/.config/emacs` is a mutable out-of-store symlink to `~/config/files/config/emacs` so edits (including `custom.el`) are written directly into the repo. Disposable state (`package-user-dir`, `recentf`, `savehist`, autosaves) is redirected to `~/.local/state/emacs` by `early-init.el`/`lisp/settings.el`.
   - pi agent reads *and writes* `~/.pi/agent/{models,settings}.json`: seeded by an activation script (not managed as symlinks) so pi can update them freely.
   - nvim `vim.pack` lock file is intentionally not shipped; `init.lua` pins plugin versions inline.
 - **Two `home.file` / `xdg.configFile` blocks can't target the same path.** Common defaults use `lib.mkDefault` so a per-host override wins without a conflict (see `uv/uv.toml`).

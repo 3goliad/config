@@ -374,10 +374,8 @@
               (add-hook 'flymake-diagnostic-functions
                         #'markdownlint-cli2-flymake-backend nil t))))
 
-;; config changes made through the customize UI will be stored here
-;; Nix: custom-file lives in the writable state dir (see early-init.el),
-;; seeded from the committed custom.el on first run. 'noerror so an absent
-;; file on a fresh setup doesn't abort startup.
-(setq custom-file (expand-file-name "custom.el" jam/state-dir))
+;; config changes made through the customize UI are stored in the repo-backed,
+;; writable ~/.config/emacs directory (and versioned alongside the config).
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (load custom-file 'noerror)
 (put 'upcase-region 'disabled nil)

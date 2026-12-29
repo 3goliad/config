@@ -3,7 +3,7 @@
 # This file owns packages, fonts, git, and every static config file that is
 # identical across machines. Host-specific differences live in the per-host
 # modules (jam-linux.nix / jam-mac.nix), which `imports` this file.
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 {
   # Set this to the home-manager release you start on, then never change it.
   home.stateVersion = "25.05";
@@ -93,13 +93,18 @@
   # --------------------------------------------------------- static dotfiles
   # Programs that home-manager has no first-class module for (or where the
   # module wouldn't add value) are shipped as verbatim files via xdg.configFile
-  # / home.file. Each of these is a symlink into the Nix store (immutable,
-  # rollback-able). Writable app state is redirected where needed (Emacs).
+  # / home.file. Most are symlinks into the Nix store (immutable,
+  # rollback-able); Emacs is an explicit out-of-store exception so it can be
+  # edited in place.
 
   xdg.configFile."git/gitignore".source = ../files/config/git/gitignore;
 
   xdg.configFile."nvim".source = ../files/config/nvim;
-  xdg.configFile."emacs".source = ../files/config/emacs;
+  # Emacs config stays mutable so changes made in ~/.config/emacs go straight
+  # into the repo (link to the working tree instead of the read-only Nix store).
+  xdg.configFile."emacs".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/config/files/config/emacs";
 
   # Ghostty config is rendered (darwin adds a command line for login bash).
   xdg.configFile."ghostty/config".text =
@@ -166,20 +171,6 @@
       if [ ! -e "$HOME/.pi/agent/settings.json" ]; then
         $DRY_RUN_CMD cp "${piSettingsSrc}" "$HOME/.pi/agent/settings.json"
         $VERBOSE_ARG echo "seeded ~/.pi/agent/settings.json"
-      fi
-    '';
-
-  # ----------------------------------------------------- emacs state seed
-  # Seed custom.el in the writable state dir from the committed defaults on
-  # first run, so `(load custom-file 'noerror)` picks up the existing
-  # customizations. Emacs can then overwrite it freely.
-  home.activation.seedEmacsState =
-    let emacsCustomSrc = ../files/config/emacs/custom.el; in
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      $DRY_RUN_CMD mkdir -p "$HOME/.local/state/emacs"
-      if [ ! -e "$HOME/.local/state/emacs/custom.el" ]; then
-        $DRY_RUN_CMD cp "${emacsCustomSrc}" "$HOME/.local/state/emacs/custom.el"
-        $VERBOSE_ARG echo "seeded ~/.local/state/emacs/custom.el"
       fi
     '';
 

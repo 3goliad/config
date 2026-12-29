@@ -12,15 +12,16 @@
          evil-ghostel evil-keypad exec-path-from-shell faceup
          flexoki-themes forge ghostel groovy-mode highlight-quoted
          jenkinsfile-mode less-css-mode lua-mode magit marginalia
-         markdown-ts-mode meow meow-tree-sitter orderless org peg
-         smartparens timeout tramp transient treesit-langs
+         markdown-ts-mode meow meow-tree-sitter nix-mode orderless org
+         peg smartparens timeout tramp transient treesit-langs
          verilog-mode vertico vertico-posframe wallpaper which-key
          ws-butler))
  '(package-vc-selected-packages
    '((terraform-ts-mode :url
                         "https://codeberg.org/ccbash-oss/terraform-ts-mode")))
  '(safe-local-variable-directories
-   '("/home/jam/.local/share/chezmoi/private_dot_config/emacs/"
+   '("/home/jam/config/files/config/emacs/"
+     "/home/jam/.local/share/chezmoi/private_dot_config/emacs/"
      "/Users/jmaldona/.local/share/chezmoi/private_dot_config/emacs/"))
  '(switch-to-buffer-in-dedicated-window 'pop)
  '(switch-to-buffer-obey-display-actions t)

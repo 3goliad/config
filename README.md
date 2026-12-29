@@ -66,20 +66,22 @@ home-manager switch --flake ~/config#jam@fedora          # or jmaldona@L2JNR761C
   **verbatim** via `home.file`, because they carry a lot of imperative logic
   (brew shellenv, completions, mise activation, aws/k8s helpers). Convert to
   `programs.bash`/`programs.zsh` modules incrementally.
-- **Static dotfiles** (nvim, emacs, sway, waybar, dunst, fuzzel, ghostty,
+- **Static dotfiles** (nvim, sway, waybar, dunst, fuzzel, ghostty,
   containers, yamllint, editorconfig, env.d, bin scripts, colima, mise, uv) —
   verbatim via `xdg.configFile` / `home.file`. Immutable symlinks into the
-  Nix store; rollback-able.
+  Nix store; rollback-able. Emacs is linked to the working tree so its config
+  remains editable.
 
 ## Writable state (read-only store caveat)
 
 Files home-manager manages are immutable. A few apps write to their config
 dir, so they're handled specially:
 
-- **Emacs** (`~/.config/emacs` is read-only): `early-init.el` redirects all
-  writable state (`package-user-dir` / elpa, `custom-file`, `recentf`,
-  `savehist`, autosaves) to `~/.local/state/emacs`. The activation script
-  seeds `custom.el` there from the committed defaults on first run.
+- **Emacs** (`~/.config/emacs` is a mutable out-of-store symlink to
+  `~/config/files/config/emacs` so edits go straight into the repo):
+  `early-init.el` still redirects disposable writable state
+  (`package-user-dir` / elpa, `recentf`, `savehist`, autosaves) to
+  `~/.local/state/emacs`. `custom.el` remains in the repo-backed config dir.
 - **pi agent** reads *and writes* `~/.pi/agent/{models,settings}.json`, so
   those are **seeded** into `~/.pi/agent` by an activation script (not
   managed as symlinks). pi can update them freely.
