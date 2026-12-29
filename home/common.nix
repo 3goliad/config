@@ -6,7 +6,7 @@
 { config, pkgs, lib, ... }:
 {
   # Set this to the home-manager release you start on, then never change it.
-  home.stateVersion = "25.05";
+  home.stateVersion = "26.11";
 
   # Prefer XDG paths everywhere; keeps $HOME tidy and matches the layout the
   # git config, ghostty, etc. already expect.
