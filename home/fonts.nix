@@ -13,13 +13,19 @@ let
     "CustomSlab"
     "CustomTermSlab"
   ];
-  iosevkaPackages = map (
+  # Limit each Iosevka build to 8 parallel jobs (~16 GiB RAM peak) so it
+  # doesn't exhaust memory on machines with more cores than RAM.
+  mkIosevka =
     set:
-    pkgs.iosevka.override {
+    (pkgs.iosevka.override {
       privateBuildPlan = buildPlan;
       inherit set;
-    }
-  ) families;
+    }).overrideAttrs
+      (old: {
+        NIX_BUILD_CORES = "8";
+        buildPhase = lib.replaceStrings [ "$NIX_BUILD_CORES" ] [ "8" ] old.buildPhase;
+      });
+  iosevkaPackages = map mkIosevka families;
 
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
