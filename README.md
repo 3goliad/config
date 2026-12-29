@@ -68,6 +68,19 @@ curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | 
 `~/.config/home-manager` (override with `CONFIG_DIR`), installs the
 `home-manager` command, and runs `home-manager switch`.
 
+### Project environments
+
+Shared dev tools (node, python, ruff, uv, ty, formatters) come from
+`home.packages` in `home/common.nix`. For a project that needs different
+versions, add a `flake.nix` with a `devShells.<system>.default` output, then
+an `.envrc` containing `use flake`, and run `direnv allow` in that directory.
+nix-direnv caches the shell and reloads it when the flake changes. A project
+with a `shell.nix` can use `use nix` in `.envrc` instead.
+
+mise version files (`.tool-versions`, `.python-version`, `.node-version`,
+`mise.toml`) are no longer read; move any version pins you still need into the
+project's Nix shell.
+
 ## How files are managed
 
 Most config files are symlinks into the Nix store, so they are read-only.
