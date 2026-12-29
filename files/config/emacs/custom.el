@@ -20,9 +20,8 @@
    '((terraform-ts-mode :url
                         "https://codeberg.org/ccbash-oss/terraform-ts-mode")))
  '(safe-local-variable-directories
-   '("/home/jam/config/files/config/emacs/"
-     "/home/jam/.local/share/chezmoi/private_dot_config/emacs/"
-     "/Users/jmaldona/.local/share/chezmoi/private_dot_config/emacs/"))
+   '("/home/jam/.config/home-manager/files/config/emacs/"
+     "/Users/jmaldona/.config/home-manager/files/config/emacs/"))
  '(switch-to-buffer-in-dedicated-window 'pop)
  '(switch-to-buffer-obey-display-actions t)
  '(treesit-enabled-modes t))

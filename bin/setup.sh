@@ -11,13 +11,16 @@
 #
 # Environment overrides:
 #   CONFIG_REPO   git URL of the config repo (default: github.com/3goliad/config)
-#   CONFIG_DIR    where to clone/update it (default: $HOME/config)
+#   CONFIG_DIR    where to clone/update it (default:
+#                 $XDG_CONFIG_HOME/home-manager, i.e. ~/.config/home-manager)
 #   HM_CONFIG     home-manager configuration name (default: auto from OS)
 
 set -eu
 
 CONFIG_REPO="${CONFIG_REPO:-https://github.com/3goliad/config.git}"
-CONFIG_DIR="${CONFIG_DIR:-$HOME/config}"
+# Kept under ~/.config so a plain `home-manager switch --flake .#<host>` works
+# from the checkout, and so there is one canonical location across hosts.
+CONFIG_DIR="${CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/home-manager}"
 
 log() { printf '\033[1;34m[setup]\033[0m %s\n' "$*"; }
 err() { printf '\033[1;31m[setup error]\033[0m %s\n' "$*" >&2; }
@@ -68,12 +71,20 @@ log "enabling nix-command + flakes for this setup run via NIX_CONFIG"
 # ---------------------------------------------------------------------------
 # 3. Clone or update the config repo.
 # ---------------------------------------------------------------------------
+# Bootstraps before the move cloned to ~/config; point people at the new home
+# instead of silently maintaining two checkouts.
+if [ -d "$HOME/config/.git" ] && [ "$HOME/config" != "$CONFIG_DIR" ]; then
+  log "note: old checkout found at ~/config; the managed one is $CONFIG_DIR"
+  log "      verify 'home-manager switch --flake $CONFIG_DIR#$HM_CONFIG' works, then remove ~/config"
+fi
+
 if [ -d "$CONFIG_DIR/.git" ]; then
   log "updating $CONFIG_DIR"
   git -C "$CONFIG_DIR" pull --ff-only || \
     err "pull failed (local changes?) — resolve and re-run"
 else
   log "cloning $CONFIG_REPO -> $CONFIG_DIR"
+  mkdir -p "$(dirname "$CONFIG_DIR")"
   git clone "$CONFIG_REPO" "$CONFIG_DIR"
 fi
 
@@ -105,4 +116,4 @@ home-manager switch --flake "$CONFIG_DIR#$HM_CONFIG"
 # 6. Done.
 # ---------------------------------------------------------------------------
 log "done. Restart your shell (or log out/in) so the new PATH and profile take effect."
-log "Next time: 'home-manager switch --flake ~/config#$HM_CONFIG'"
+log "Next time: cd $CONFIG_DIR && home-manager switch --flake .#$HM_CONFIG"

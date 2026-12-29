@@ -11,8 +11,11 @@ Two hosts, one flake:
 
 ## Layout
 
+Checked out at `~/.config/home-manager` on both hosts (the `CONFIG_DIR` default
+in `bin/setup.sh`).
+
 ```
-config/
+~/.config/home-manager/
 ├── flake.nix              inputs + the two homeConfigurations
 ├── home/
 │   ├── common.nix         shared: packages, fonts, git, all static dotfiles
@@ -42,16 +45,21 @@ curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | 
 ```
 
 The script installs Nix (if missing), enables flakes, clones this repo to
-`~/config`, installs `home-manager`, and runs
-`home-manager switch --flake ~/config#<host>`.
+`~/.config/home-manager` (override with `CONFIG_DIR`), installs
+`home-manager`, and runs
+`home-manager switch --flake ~/.config/home-manager#<host>`.
 
 Pre-existing files that conflict with managed paths are left untouched and
 cause the switch to fail, so each collision can be resolved deliberately.
 
+Bootstraps from before the move cloned to `~/config`. Once the new location
+switches cleanly, remove the old checkout.
+
 To re-apply after editing config:
 
 ```
-home-manager switch --flake ~/config#jam@fedora          # or jmaldona@L2JNR761CM
+cd ~/.config/home-manager
+home-manager switch --flake .#jam@fedora          # or jmaldona@L2JNR761CM
 ```
 
 ## What's managed, and how
@@ -83,7 +91,8 @@ Files home-manager manages are immutable. A few apps write to their config
 dir, so they're handled specially:
 
 - **Emacs** (`~/.config/emacs` is a mutable out-of-store symlink to
-  `~/config/files/config/emacs` so edits go straight into the repo):
+  `~/.config/home-manager/files/config/emacs` so edits go straight into the
+  repo):
   `early-init.el` still redirects disposable writable state
   (`package-user-dir` / elpa, `recentf`, `savehist`, autosaves) to
   `~/.local/state/emacs`. `custom.el` remains in the repo-backed config dir.

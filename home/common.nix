@@ -4,6 +4,15 @@
 # identical across machines. Host-specific differences live in the per-host
 # modules (jam-linux.nix / jam-mac.nix), which `imports` this file.
 { config, pkgs, lib, ... }:
+
+# Where this repository is checked out on every host. It lives under
+# ~/.config so home-manager finds it by convention; keep it in sync with
+# CONFIG_DIR in bin/setup.sh. Only mkOutOfStoreSymlink targets (Emacs) need an
+# absolute path, and those are created at activation time: a wrong value here
+# silently produces a dangling ~/.config/emacs symlink.
+let
+  repoRoot = "${config.xdg.configHome}/home-manager";
+in
 {
   # Set this to the home-manager release you start on, then never change it.
   home.stateVersion = "26.11";
@@ -105,8 +114,7 @@
   # Emacs config stays mutable so changes made in ~/.config/emacs go straight
   # into the repo (link to the working tree instead of the read-only Nix store).
   xdg.configFile."emacs".source =
-    config.lib.file.mkOutOfStoreSymlink
-      "${config.home.homeDirectory}/config/files/config/emacs";
+    config.lib.file.mkOutOfStoreSymlink "${repoRoot}/files/config/emacs";
 
   # Ghostty config (darwin adds a command line for login bash).
   programs.ghostty = {
