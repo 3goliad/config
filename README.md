@@ -1,138 +1,117 @@
 # config
 
-Declarative home-manager configuration, replacing `chezmoi`/`mise` for the
-user-level parts of my machines. Managed with [home-manager][hm] on top of
-[Nix flakes][nix].
+Nix flake and home-manager configuration for two machines. It replaces
+`chezmoi` and `mise` for user-level configuration.
 
-Two hosts, one flake:
+Hosts:
 
 - `jam@fedora` — personal Linux laptop (x86_64-linux)
 - `jmaldona@L2JNR761CM` — work macOS machine (aarch64-darwin)
 
 ## Layout
 
-Checked out at `~/.config/home-manager` on both hosts (the `CONFIG_DIR` default
-in `bin/setup.sh`).
+The repo is checked out at `~/.config/home-manager` on both machines.
 
 ```
 ~/.config/home-manager/
-├── flake.nix              inputs + the two homeConfigurations
+├── flake.nix              inputs and both homeConfigurations
 ├── home/
-│   ├── common.nix         shared: packages, fonts, git, all static dotfiles
-│   ├── jam-linux.nix      personal git identity, no work tooling
-│   └── jam-mac.nix        work identity, Artifactory indexes, mise work profile
+│   ├── common.nix         shared packages, fonts, git, static dotfiles
+│   ├── jam-linux.nix      personal git identity, Linux desktop files
+│   ├── jam-mac.nix        work identity, Artifactory indexes, mise work profile
+│   ├── fonts.nix          custom Iosevka fonts
+│   ├── hm-profile-add.nix temporary fix for the nix profile warning
+│   └── scripts-*.nix      per-platform scripts
 ├── pkgs/
-│   └── pi-coding-agent.nix   vendored package (nixpkgs 26.11 ships a stale pi)
-├── files/                 verbatim files sourced by xdg.configFile / home.file
+│   └── pi-coding-agent.nix   vendored pi package
+├── files/                 files linked in by xdg.configFile / home.file
 │   ├── bash_profile, bashrc, zshenv, zshrc   → $HOME
 │   ├── environment.d/      → ~/.config/environment.d
 │   ├── config/
-│   │   ├── nvim/, emacs/,
+│   │   ├── nvim/, emacs/
 │   │   ├── sway/, waybar/, dunst/, fuzzel/   (Linux desktop)
 │   │   ├── containers/, yamllint/
-│   │   ├── mise/
+│   │   └── mise/
 │   ├── colima/             → ~/.config/colima (macOS)
-│   ├── local/bin/          → ~/.local/bin   (personal scripts)
-└── bin/setup.sh           idempotent bootstrap (curl | sh)
+│   └── local/bin/          → ~/.local/bin
+└── bin/setup.sh           bootstrap script
 ```
 
-## Bootstrap
+## Usage
 
-On any machine (fresh or existing):
+Apply the configuration from any directory:
+
+```
+home-manager switch
+```
+
+With no arguments, home-manager uses the flake at `~/.config/home-manager`
+and picks the configuration named `$USER@hostname`. If the repo is somewhere
+else, or the machine's hostname does not match a configuration name, pass it
+explicitly:
+
+```
+home-manager switch --flake .#jam@fedora          # or jmaldona@L2JNR761CM
+```
+
+If a file managed by home-manager already exists at a target path, activation
+stops and lists the conflict instead of moving the file aside. Resolve it
+manually and run `switch` again.
+
+### Fresh machine
 
 ```
 curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | sh
 ```
 
-The script installs Nix (if missing), enables flakes, clones this repo to
-`~/.config/home-manager` (override with `CONFIG_DIR`), installs
-`home-manager`, and runs
-`home-manager switch --flake ~/.config/home-manager#<host>`.
+`bin/setup.sh` installs Nix (if missing), enables flakes, clones the repo to
+`~/.config/home-manager` (override with `CONFIG_DIR`), installs the
+`home-manager` command, and runs `home-manager switch`.
 
-Pre-existing files that conflict with managed paths are left untouched and
-cause the switch to fail, so each collision can be resolved deliberately.
+## How files are managed
 
-To re-apply after editing config:
+Most config files are symlinks into the Nix store, so they are read-only.
+Emacs is the exception: `~/.config/emacs` links to
+`~/.config/home-manager/files/config/emacs` so edits go directly into the
+repo.
 
-```
-cd ~/.config/home-manager
-home-manager switch --flake .#jam@fedora          # or jmaldona@L2JNR761CM
-```
+Some programs write to their own config directory, so those paths are handled
+separately:
 
-## What's managed, and how
+- **Emacs**: `early-init.el` and `lisp/settings.el` send disposable state
+  (`package-user-dir`/elpa, `recentf`, `savehist`, autosaves) to
+  `~/.local/state/emacs`. `custom.el` stays in the repo.
+- **pi agent**: `programs.pi-coding-agent` runs with `mutableSettings = true`
+  and merges the declared settings into `settings.json` on activation. Auth,
+  sessions, and caches are not managed. Keep pi installed through Nix: a
+  self-install under `~/.pi/agent/bin` (created by `pi update` or the curl
+  installer, and linked from `~/bin/pi`) comes before `~/.nix-profile/bin` in
+  `$PATH` and shadows the Nix package.
+- **Colima**: config is linked read-only under `~/.config/colima`, with
+  `COLIMA_HOME` set to match. Colima only reads it; if it starts needing to
+  write there, stop managing it in Nix.
+- **nvim `vim.pack`**: the lock file is not shipped. `init.lua` pins plugin
+  versions, and nvim writes the lock file itself.
 
-- **Packages & fonts** — `home.packages` in `common.nix`. Replaces the
-  dnf/brew install script for user-level CLI tools. Language runtimes
-  (node, python, ruff, uv, ty, …) still come from **mise** for now, via the
-  shipped `files/config/mise/` configs; they migrate to Nix later.
-- **pi** — `programs.pi-coding-agent`, with `package` pointing at
-  `pkgs/pi-coding-agent.nix`. The pinned nixpkgs (nixos-26.11) carries a pi
-  whose bundled provider catalog is missing current OpenRouter models, so the
-  newer package definition lives here instead of adding nixpkgs-unstable as an
-  input. Nothing else is overridden.
-- **git** — `programs.git` module. Identity (email, github user) and the
-  `gh` credential helper differ per host.
-- **Shell rc files** (`bashrc`, `zshenv`, `zshrc`, `bash_profile`) — shipped
-  **verbatim** via `home.file`, because they carry a lot of imperative logic
-  (brew shellenv, completions, mise activation, aws/k8s helpers). Convert to
-  `programs.bash`/`programs.zsh` modules incrementally.
-- **Static dotfiles** (nvim, sway, waybar, dunst, fuzzel, containers,
-  yamllint, env.d, bin scripts, colima, mise) —
-  verbatim via `xdg.configFile` / `home.file`. Immutable symlinks into the
-  Nix store; rollback-able. Emacs is linked to the working tree so its config
-  remains editable.
+## Not on Nix yet
 
-## Writable state (read-only store caveat)
-
-Files home-manager manages are immutable. A few apps write to their config
-dir, so they're handled specially:
-
-- **Emacs** (`~/.config/emacs` is a mutable out-of-store symlink to
-  `~/.config/home-manager/files/config/emacs` so edits go straight into the
-  repo):
-  `early-init.el` still redirects disposable writable state
-  (`package-user-dir` / elpa, `recentf`, `savehist`, autosaves) to
-  `~/.local/state/emacs`. `custom.el` remains in the repo-backed config dir.
-- **pi agent** is configured through `programs.pi-coding-agent`. Its
-  `settings.json` stays writable (`mutableSettings = true`), with declared
-  settings merged in on activation; runtime state such as auth, sessions, and
-  caches remains unmanaged.
-- **Colima** config is managed under `~/.config/colima` (with `COLIMA_HOME`
-  set accordingly) and shipped read-only; Colima mostly reads it. If it needs
-  to rewrite its config, stop managing it here.
-- **nvim `vim.pack`** lock file is intentionally **not** shipped — `init.lua`
-  pins plugin versions inline via `version =`, and nvim recreates the lock
-  file itself. (If `vim.pack.add` can't write the lock, plugins still load
-  from the version specs; make `~/.config/nvim/nvim-pack-lock.json`
-  writable later if you want it tracked.)
-
-## Known limitations / not yet migrated
-
-- Language runtimes still on mise (see above).
-- GUI apps on macOS still on `brew cask` / `mas`.
-- Desktop environment (sway, waybar, dunst, fuzzel) stays system-level via
-  `dnf` on non-NixOS — home-manager can't install system services here.
-- The custom **"Iosevka Custom" / "Iosevka Custom Term Slab"** fonts used by
-  Emacs and Ghostty are built from the committed
-  `files/iosevka/private-build-plans.toml` via `home/fonts.nix`. On Linux
-  they are exposed through fontconfig; on macOS they are linked into
-  `~/Library/Fonts`. BigBlue, used for the Linux UI, is Linux-only.
-- No secrets management yet. When needed, add `sops-nix` or `agenix` as a
-  flake input + a module in `common.nix`.
+- Language runtimes (node, python, ruff, uv, ty, …) come from `mise` through
+  the shipped `files/config/mise/` configs.
+- macOS GUI apps come from `brew cask` and `mas`.
+- The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
+- Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a
+  module in `common.nix` when needed.
 
 ## Editing
 
-- Add a user package → `home.packages` in `common.nix` (or the host file if
-  it's host-specific).
-- Configure a program home-manager has a module for → use the module
-  (`programs.<x>` / `services.<x>`) instead of `xdg.configFile` when you can.
-- Add an arbitrary file → drop it under `files/` and reference it with
-  `xdg.configFile` (for `~/.config`) or `home.file` (for `$HOME`).
-- Add a third host → a new `home/jam-<name>.nix` that `imports` `common.nix`,
-  plus a `homeConfigurations` entry in `flake.nix`.
-- Bump pi → edit `version` plus the `src.hash` / `modelData.hash` /
-  `npmDepsHash` values in `pkgs/pi-coding-agent.nix` (steps in that file's
-  header). Check nixos-unstable's copy for ready-made hashes.
-
-[hm]: https://nix-community.github.io/home-manager/
-[nix]: https://nixos.org/manual/nix/stable/command-ref/new-cli/nix3-flake.html
+- User package: add to `home.packages` in `common.nix`, or to the host file if
+  only that machine needs it.
+- Program with a home-manager module: use `programs.<x>` or `services.<x>`
+  rather than linking a file.
+- Static file: put it under `files/` and reference it from `xdg.configFile`
+  (for `~/.config`) or `home.file` (for `$HOME`).
+- Third machine: add `home/jam-<name>.nix` that imports `common.nix`, plus an
+  entry in `homeConfigurations` in `flake.nix`.
+- Update pi: change `version` and the `src.hash` / `modelData.hash` /
+  `npmDepsHash` fields in `pkgs/pi-coding-agent.nix` (steps are in the file
+  header). Ready-made hashes can be copied from nixos-unstable's copy.
