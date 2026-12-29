@@ -14,6 +14,8 @@ let
   repoRoot = "${config.xdg.configHome}/home-manager";
 in
 {
+  imports = [ ./hm-profile-add.nix ];
+
   # Set this to the home-manager release you start on, then never change it.
   home.stateVersion = "26.11";
 

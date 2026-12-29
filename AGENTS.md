@@ -17,6 +17,7 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 - `home/common.nix` — shared: packages, fonts, `programs.git`, and every static dotfile. The bulk of the config; edit here by default.
 - `home/jam-linux.nix` / `home/jam-mac.nix` — per-host: username/home directory, git identity, mise work profile (Mac), uv indexes (Mac), and host imports (common + platform scripts).
 - `files/` — verbatim files sourced by `xdg.configFile` / `home.file` (nvim, emacs, sway, waybar, dunst, fuzzel, containers, yamllint, `environment.d`, `~/.local/bin` scripts, colima, mise, shell rc files, and the Iosevka build plan).
+- `home/hm-profile-add.nix` — temporary workaround for Nix 2.35 deprecating `nix profile install` (rewrites Home Manager's `installPackages` activation to `nix profile add`, falling back to `install`). Evaluation warns once upstream uses `add`; delete it then.
 - `pkgs/pi-coding-agent.nix` — the only vendored package. nixos-26.11 ships a pi whose bundled model catalog predates current OpenRouter model ids, so this newer definition (copied from nixos-unstable) is used via `programs.pi-coding-agent.package`. Bump `version` + its three hashes there; do not add nixpkgs-unstable.
 - `home/fonts.nix` — builds the custom Iosevka families from `files/iosevka/private-build-plans.toml`; Linux uses fontconfig, macOS links the TTFs into `~/Library/Fonts`.
 
