@@ -52,6 +52,6 @@
     ];
   };
 
-  # Other GUI apps stay on brew cask/mas; Emacs.app is the exception, copied
-  # into ~/Applications/Home Manager Apps by targets.darwin.copyApps.
+  # Other GUI apps stay on brew cask/mas; Emacs.app and Ghostty.app are
+  # copied into ~/Applications/Home Manager Apps by targets.darwin.copyApps.
 }

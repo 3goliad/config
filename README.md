@@ -17,7 +17,7 @@ The repo is checked out at `~/.config/home-manager` on both machines.
 ├── flake.nix              inputs, both homeConfigurations, formatter, checks
 ├── treefmt.nix            formatting config (nixfmt, shfmt)
 ├── home/
-│   ├── common.nix         shared packages, git, shell configs, static files, Emacs/pi
+│   ├── common.nix         shared packages, git, shell configs, static files, Emacs/Ghostty/pi
 │   ├── jam-linux.nix      personal git identity, Linux desktop configs, fontconfig
 │   ├── jam-mac.nix        work identity, Artifactory index, work CLI tools
 │   ├── fonts.nix          custom Iosevka fonts
@@ -117,8 +117,9 @@ separately:
 
 ## Not on Nix yet
 
-- Other macOS GUI apps come from `brew cask` and `mas`; Emacs.app is copied
-  into `~/Applications/Home Manager Apps` by home-manager.
+- Other macOS GUI apps come from `brew cask` and `mas`; Emacs.app and
+  Ghostty.app are copied into `~/Applications/Home Manager Apps` by
+  home-manager.
 - The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
 - Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a
   module in `common.nix` when needed.

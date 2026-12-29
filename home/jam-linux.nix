@@ -24,7 +24,17 @@ in
   # fontconfig exposes the custom Iosevka families from home.packages; BigBlue
   # is the Nerd Font used by sway/waybar/fuzzel.
   fonts.fontconfig.enable = true;
-  home.packages = lib.optional (bigBlue != null) bigBlue;
+
+  # Linux-only CLI tools.
+  home.packages =
+    with pkgs;
+    [
+      btop
+      ffmpeg
+      pandoc
+      yt-dlp
+    ]
+    ++ lib.optional (bigBlue != null) bigBlue;
 
   programs.git.settings.user.email = "3goliad@gmail.com";
   programs.git.settings.github.user = "3goliad";

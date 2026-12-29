@@ -25,6 +25,11 @@
     fd
     fzf
     jq
+    gh
+    git-lfs
+    ranger
+    tokei
+    awscli2
     nodejs_26
     python315
     ruff
@@ -114,11 +119,11 @@
   xdg.configFile."yamllint/config".source = ../files/config/yamllint/config;
   xdg.configFile."yamllint/.dir-locals.el".source = ../files/config/yamllint/.dir-locals.el;
 
-  # Ghostty config only: the binary comes from the system package manager.
+  # Nixpkgs' `ghostty` is Linux/GTK-only; macOS uses the official binary
+  # bundle.
   programs.ghostty = {
     enable = true;
-    package = null;
-    systemd.enable = false;
+    package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
     settings = {
       theme = "Flexoki Dark";
       "font-family" = "Iosevka Custom Term Slab";
