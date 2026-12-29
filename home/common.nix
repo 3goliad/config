@@ -154,13 +154,19 @@
   # ------------------------------------------------------------- pi agent
   # Pi writes settings.json itself, so keep it mutable while merging the
   # declared settings on activation (no one-time seeding).
+  #
+  # The package is vendored in pkgs/pi-coding-agent.nix because nixos-26.11
+  # ships a pi old enough that its bundled OpenRouter model catalog is missing
+  # current models. Only this package is overridden; everything else in
+  # home.packages still comes from the pinned nixpkgs.
   programs.pi-coding-agent = {
     enable = true;
+    package = pkgs.callPackage ../pkgs/pi-coding-agent.nix { };
     mutableSettings = true;
     settings = {
       hideThinkingBlock = true;
       defaultProvider = "openrouter";
-      defaultModel = "deepseek/deepseek-v4.2-flash-1214";
+      defaultModel = "deepseek/deepseek-v4.1-flash-1214";
       enableInstallTelemetry = false;
       theme = "dark";
       defaultThinkingLevel = "medium";
@@ -178,5 +184,6 @@
     dates = "weekly";
     options = "--delete-older-than 90d";
   };
-  nix.settings.auto-optimise-store = true;
+  # temporarily disabled
+  # nix.settings.auto-optimise-store = true;
 }

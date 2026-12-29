@@ -18,6 +18,8 @@ config/
 │   ├── common.nix         shared: packages, fonts, git, all static dotfiles
 │   ├── jam-linux.nix      personal git identity, no work tooling
 │   └── jam-mac.nix        work identity, Artifactory indexes, mise work profile
+├── pkgs/
+│   └── pi-coding-agent.nix   vendored package (nixpkgs 26.11 ships a stale pi)
 ├── files/                 verbatim files sourced by xdg.configFile / home.file
 │   ├── bash_profile, bashrc, zshenv, zshrc   → $HOME
 │   ├── environment.d/      → ~/.config/environment.d
@@ -58,6 +60,11 @@ home-manager switch --flake ~/config#jam@fedora          # or jmaldona@L2JNR761C
   dnf/brew install script for user-level CLI tools. Language runtimes
   (node, python, ruff, uv, ty, …) still come from **mise** for now, via the
   shipped `files/config/mise/` configs; they migrate to Nix later.
+- **pi** — `programs.pi-coding-agent`, with `package` pointing at
+  `pkgs/pi-coding-agent.nix`. The pinned nixpkgs (nixos-26.11) carries a pi
+  whose bundled provider catalog is missing current OpenRouter models, so the
+  newer package definition lives here instead of adding nixpkgs-unstable as an
+  input. Nothing else is overridden.
 - **git** — `programs.git` module. Identity (email, github user) and the
   `gh` credential helper differ per host.
 - **Shell rc files** (`bashrc`, `zshenv`, `zshrc`, `bash_profile`) — shipped
@@ -117,6 +124,9 @@ dir, so they're handled specially:
   `xdg.configFile` (for `~/.config`) or `home.file` (for `$HOME`).
 - Add a third host → a new `home/jam-<name>.nix` that `imports` `common.nix`,
   plus a `homeConfigurations` entry in `flake.nix`.
+- Bump pi → edit `version` plus the `src.hash` / `modelData.hash` /
+  `npmDepsHash` values in `pkgs/pi-coding-agent.nix` (steps in that file's
+  header). Check nixos-unstable's copy for ready-made hashes.
 
 [hm]: https://nix-community.github.io/home-manager/
 [nix]: https://nixos.org/manual/nix/stable/command-ref/new-cli/nix3-flake.html

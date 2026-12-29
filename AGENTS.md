@@ -8,6 +8,7 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 - `nix build '.#homeConfigurations."jmaldona@L2JNR761CM".activationPackage' --dry-run` — same for macOS
 - `home-manager switch --flake .#jam@fedora` — apply to this host (use `jmaldona@L2JNR761CM` on macOS). Conflicting pre-existing files cause the switch to fail instead of being moved aside.
 - `sh bin/setup.sh` — idempotent bootstrap (installs Nix + home-manager if missing, clones/updates this repo, applies). Also usable as `curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | sh`.
+- New files must be visible to Git before Nix can read them: `git add -N <path>` (intent-to-add) right after creating them, otherwise `nix build`/`home-manager switch` fail with "not tracked by Git".
 
 ## Layout
 
@@ -15,6 +16,7 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 - `home/common.nix` — shared: packages, fonts, `programs.git`, and every static dotfile. The bulk of the config; edit here by default.
 - `home/jam-linux.nix` / `home/jam-mac.nix` — per-host: username/home directory, git identity, mise work profile (Mac), uv indexes (Mac), and host imports (common + platform scripts).
 - `files/` — verbatim files sourced by `xdg.configFile` / `home.file` (nvim, emacs, sway, waybar, dunst, fuzzel, containers, yamllint, `environment.d`, `~/.local/bin` scripts, colima, mise, shell rc files, and the Iosevka build plan).
+- `pkgs/pi-coding-agent.nix` — the only vendored package. nixos-26.11 ships a pi whose bundled model catalog predates current OpenRouter model ids, so this newer definition (copied from nixos-unstable) is used via `programs.pi-coding-agent.package`. Bump `version` + its three hashes there; do not add nixpkgs-unstable.
 - `home/fonts.nix` — builds the custom Iosevka families from `files/iosevka/private-build-plans.toml`; Linux uses fontconfig, macOS links the TTFs into `~/Library/Fonts`.
 
 ## Conventions
@@ -22,7 +24,7 @@ Nix flake + home-manager configuration for two hosts (`jam@fedora`, `jmaldona@L2
 - **Static dotfiles are verbatim symlinks into the Nix store** (immutable, rollback-able) via `xdg.configFile` / `home.file`. Add a program's config here unless home-manager has a module for it — in which case prefer `programs.<x>` / `services.<x>`.
 - **The Nix store is read-only.** Apps that write to their config dir need special handling:
   - Emacs: `~/.config/emacs` is a mutable out-of-store symlink to `~/config/files/config/emacs` so edits (including `custom.el`) are written directly into the repo. Disposable state (`package-user-dir`, `recentf`, `savehist`, autosaves) is redirected to `~/.local/state/emacs` by `early-init.el`/`lisp/settings.el`.
-  - pi agent uses `programs.pi-coding-agent` with `mutableSettings = true`: declared settings are merged into the writable `settings.json` on activation, while runtime files (auth, sessions, caches) remain unmanaged.
+  - pi agent uses `programs.pi-coding-agent` with `mutableSettings = true`: declared settings are merged into the writable `settings.json` on activation, while runtime files (auth, sessions, caches) remain unmanaged. `~/.pi/agent/bin` and `~/bin/pi` may hold a newer self-installed pi that shadows the Nix one in `$PATH`.
   - nvim `vim.pack` lock file is intentionally not shipped; `init.lua` pins plugin versions inline.
 - **Two `home.file` / `xdg.configFile` blocks can't target the same path.** Prefer per-host modules when overrides are needed.
 - **Language runtimes still come from mise** (shipped config files), not Nix. GUI apps stay on `brew cask`/`mas`. The desktop environment (sway/waybar/dunst/fuzzel) stays system-level via dnf on non-NixOS.
