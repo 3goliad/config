@@ -31,6 +31,24 @@
     "${pkgs.gh}/bin/gh auth git-credential"
   ];
 
+  # Work tooling (kubectl, helm, argocd, opentofu, etc.).
+  home.packages = with pkgs; [
+    kubectl
+    kubernetes-helm
+    argocd
+    fluxcd
+    kustomize
+    stern
+    opentofu
+    tofu-ls
+    tfctl
+    yq-go
+    kubeconform
+    pre-commit
+    yamllint
+    github-copilot-cli
+  ];
+
   # mise work tooling profile (kubectl, helm, argocd, opentofu, etc.).
   xdg.configFile."mise/conf.d/work.toml".source =
     ../files/config/mise/conf.d/work.toml;

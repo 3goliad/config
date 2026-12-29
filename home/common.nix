@@ -25,9 +25,9 @@ in
 
   # ------------------------------------------- packages + fonts (single list)
   # User-level CLI tools. These replace the dnf/brew install script for the
-  # things that don't need to be system-level. Language runtimes (node,
-  # python, ruff, uv, ty, ...) are still provided by mise for now via the
-  # shipped mise config files; they migrate to Nix later.
+  # things that don't need to be system-level. Language runtimes and dev
+  # tools (node, python, ruff, uv, ty, formatters, ...) are global packages;
+  # nix-direnv handles per-project versions.
   #
   # The custom Iosevka families used by Emacs and Ghostty are built from
   # files/iosevka/private-build-plans.toml in home/fonts.nix. Linux-specific
@@ -40,10 +40,26 @@ in
       fd
       fzf
       jq
+      nodejs_26
+      python315
+      ruff
+      uv
+      ty
+      shfmt
+      prettier
+      rassumfrassum
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       # Linux-only user packages go here.
     ];
+
+  # nix-direnv caches project devShells; per-project versions live in the
+  # project's flake/shell.nix plus an .envrc.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    silent = true;
+  };
 
   # --------------------------------------------------------------------- git
   programs.git = {
@@ -193,6 +209,12 @@ in
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 90d";
+  };
+  # Keep outputs of devShells alive so nix-direnv's cached environments do not
+  # break when garbage collection runs.
+  nix.settings = {
+    keep-outputs = true;
+    keep-derivations = true;
   };
   # temporarily disabled
   # nix.settings.auto-optimise-store = true;
