@@ -59,7 +59,17 @@
   home.file.".bashrc".source = ../files/bashrc;
   home.file.".zshenv".source = ../files/zshenv;
   home.file.".zshrc".source = ../files/zshrc;
-  home.file.".editorconfig".source = ../files/editorconfig;
+
+  editorconfig = {
+    enable = true;
+    settings."*.sh" = {
+      indent_style = "space";
+      indent_size = 4;
+      simplify = true;
+      binary_next_line = true;
+      case_indent = true;
+    };
+  };
 
   # ~/.profile is rendered (the original was a chezmoi template with a
   # Linux-only line).
@@ -91,8 +101,6 @@
   # rollback-able); Emacs is an explicit out-of-store exception so it can be
   # edited in place.
 
-  xdg.configFile."git/gitignore".source = ../files/config/git/gitignore;
-
   xdg.configFile."nvim".source = ../files/config/nvim;
   # Emacs config stays mutable so changes made in ~/.config/emacs go straight
   # into the repo (link to the working tree instead of the read-only Nix store).
@@ -100,28 +108,24 @@
     config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/config/files/config/emacs";
 
-  # Ghostty config is rendered (darwin adds a command line for login bash).
-  xdg.configFile."ghostty/config".text =
-    ''
-      theme = "Flexoki Dark"
-      font-family = "Iosevka Custom Term Slab"
-      font-size = 20
-      window-padding-x = 2
-      window-padding-y = 2
-      window-padding-balance = true
-      window-padding-color = extend
-      window-inherit-working-directory = false
-    ''
-    + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-      command = "/opt/homebrew/bin/bash -l"
-    '';
-
-  # Linux desktop (ignored on macOS since these dirs won't be read there).
-  xdg.configFile."sway/config".source = ../files/config/sway/config;
-  xdg.configFile."waybar/config.jsonc".source = ../files/config/waybar/config.jsonc;
-  xdg.configFile."waybar/style.css".source = ../files/config/waybar/style.css;
-  xdg.configFile."dunst/dunstrc".source = ../files/config/dunst/dunstrc;
-  xdg.configFile."fuzzel/fuzzel.ini".source = ../files/config/fuzzel/fuzzel.ini;
+  # Ghostty config (darwin adds a command line for login bash).
+  programs.ghostty = {
+    enable = true;
+    package = null;
+    systemd.enable = false;
+    settings = {
+      theme = "Flexoki Dark";
+      "font-family" = "Iosevka Custom Term Slab";
+      "font-size" = 20;
+      "window-padding-x" = 2;
+      "window-padding-y" = 2;
+      "window-padding-balance" = true;
+      "window-padding-color" = "extend";
+      "window-inherit-working-directory" = false;
+    } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+      command = "/opt/homebrew/bin/bash -l";
+    };
+  };
 
   xdg.configFile."containers/containers.conf".source =
     ../files/config/containers/containers.conf;
@@ -133,12 +137,12 @@
   # mise (still the source of language runtimes for now).
   xdg.configFile."mise/config.toml".source = ../files/config/mise/config.toml;
 
-  # uv base config; the work host overrides this with uv-work.toml
-  # (mkDefault lets the per-host assignment win without a conflict).
-  xdg.configFile."uv/uv.toml".source = lib.mkDefault ../files/config/uv/uv.toml;
-
-  # Colima (macOS container VM). Read-only; Colima mostly reads this.
-  home.file.".colima".source = ../files/colima;
+  # uv base config; the work host adds its Artifactory settings in jam-mac.nix.
+  programs.uv = {
+    enable = true;
+    package = null;
+    settings."system-certs" = true;
+  };
 
   # Shared personal scripts in ~/.local/bin. Platform-specific scripts live
   # in scripts-linux.nix / scripts-mac.nix. Each is managed individually
@@ -147,26 +151,21 @@
   home.file.".local/bin/devcontainer-enter".source = ../files/local/bin/devcontainer-enter;
   home.file.".local/bin/devcontainer-enter".executable = true;
 
-  # --------------------------------------------------------- pi agent seed
-  # pi (the coding agent) reads and *writes* settings.json, so it can't live
-  # in the read-only store. Instead seed it once into ~/.pi/agent from the
-  # committed defaults, leaving pi free to update it afterwards.
-  home.activation.seedPi =
-    let
-      piModelsSrc = ../files/pi/agent/models.json;
-      piSettingsSrc = ../files/pi/agent/settings.json;
-    in
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      $DRY_RUN_CMD mkdir -p "$HOME/.pi/agent"
-      if [ ! -e "$HOME/.pi/agent/models.json" ]; then
-        $DRY_RUN_CMD cp "${piModelsSrc}" "$HOME/.pi/agent/models.json"
-        $VERBOSE_ARG echo "seeded ~/.pi/agent/models.json"
-      fi
-      if [ ! -e "$HOME/.pi/agent/settings.json" ]; then
-        $DRY_RUN_CMD cp "${piSettingsSrc}" "$HOME/.pi/agent/settings.json"
-        $VERBOSE_ARG echo "seeded ~/.pi/agent/settings.json"
-      fi
-    '';
+  # ------------------------------------------------------------- pi agent
+  # Pi writes settings.json itself, so keep it mutable while merging the
+  # declared settings on activation (no one-time seeding).
+  programs.pi-coding-agent = {
+    enable = true;
+    mutableSettings = true;
+    settings = {
+      hideThinkingBlock = true;
+      defaultProvider = "openrouter";
+      defaultModel = "deepseek/deepseek-v4.2-flash-1214";
+      enableInstallTelemetry = false;
+      theme = "dark";
+      defaultThinkingLevel = "medium";
+    };
+  };
 
   # ----------------------------------------------------------- garbage col
   # The store grows forever by default. Keep the last 30 days of generations.

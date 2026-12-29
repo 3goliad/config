@@ -19,16 +19,15 @@ config/
 │   ├── jam-linux.nix      personal git identity, no work tooling
 │   └── jam-mac.nix        work identity, Artifactory indexes, mise work profile
 ├── files/                 verbatim files sourced by xdg.configFile / home.file
-│   ├── bash_profile, bashrc, zshenv, zshrc, editorconfig   → $HOME
+│   ├── bash_profile, bashrc, zshenv, zshrc   → $HOME
 │   ├── environment.d/      → ~/.config/environment.d
 │   ├── config/
-│   │   ├── git/gitignore, nvim/, emacs/, ghostty/(rendered),
+│   │   ├── nvim/, emacs/,
 │   │   ├── sway/, waybar/, dunst/, fuzzel/   (Linux desktop)
 │   │   ├── containers/, yamllint/
-│   │   ├── mise/, uv/
-│   ├── colima/             → ~/.colima
+│   │   ├── mise/
+│   ├── colima/             → ~/.config/colima (macOS)
 │   ├── local/bin/          → ~/.local/bin   (personal scripts)
-│   └── pi/agent/           seed for ~/.pi/agent (writable, not managed)
 └── bin/setup.sh           idempotent bootstrap (curl | sh)
 ```
 
@@ -66,8 +65,8 @@ home-manager switch --flake ~/config#jam@fedora          # or jmaldona@L2JNR761C
   **verbatim** via `home.file`, because they carry a lot of imperative logic
   (brew shellenv, completions, mise activation, aws/k8s helpers). Convert to
   `programs.bash`/`programs.zsh` modules incrementally.
-- **Static dotfiles** (nvim, sway, waybar, dunst, fuzzel, ghostty,
-  containers, yamllint, editorconfig, env.d, bin scripts, colima, mise, uv) —
+- **Static dotfiles** (nvim, sway, waybar, dunst, fuzzel, containers,
+  yamllint, env.d, bin scripts, colima, mise) —
   verbatim via `xdg.configFile` / `home.file`. Immutable symlinks into the
   Nix store; rollback-able. Emacs is linked to the working tree so its config
   remains editable.
@@ -82,11 +81,13 @@ dir, so they're handled specially:
   `early-init.el` still redirects disposable writable state
   (`package-user-dir` / elpa, `recentf`, `savehist`, autosaves) to
   `~/.local/state/emacs`. `custom.el` remains in the repo-backed config dir.
-- **pi agent** reads *and writes* `~/.pi/agent/{models,settings}.json`, so
-  those are **seeded** into `~/.pi/agent` by an activation script (not
-  managed as symlinks). pi can update them freely.
-- **Colima** (`~/.colima`) is shipped read-only; Colima mostly reads it. If
-  it needs to rewrite its config, stop managing it here.
+- **pi agent** is configured through `programs.pi-coding-agent`. Its
+  `settings.json` stays writable (`mutableSettings = true`), with declared
+  settings merged in on activation; runtime state such as auth, sessions, and
+  caches remains unmanaged.
+- **Colima** config is managed under `~/.config/colima` (with `COLIMA_HOME`
+  set accordingly) and shipped read-only; Colima mostly reads it. If it needs
+  to rewrite its config, stop managing it here.
 - **nvim `vim.pack`** lock file is intentionally **not** shipped — `init.lua`
   pins plugin versions inline via `version =`, and nvim recreates the lock
   file itself. (If `vim.pack.add` can't write the lock, plugins still load

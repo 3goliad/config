@@ -1,7 +1,0 @@
-system-certs = true
-publish-url = "https://artifactory.cloudservicesdev.aws.gartner.com/artifactory/api/pypi/pypi"
-
-[[index]]
-  default = true
-  name = "jfrog-pypi"
-  url = "https://artifactory.cloudservicesdev.aws.gartner.com/artifactory/api/pypi/pypi/simple"

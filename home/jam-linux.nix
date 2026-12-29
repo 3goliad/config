@@ -8,6 +8,13 @@
   home.username = "jam";
   home.homeDirectory = "/home/jam";
 
+  # Linux desktop configuration (sway/waybar/dunst/fuzzel).
+  xdg.configFile."sway/config".source = ../files/config/sway/config;
+  xdg.configFile."waybar/config.jsonc".source = ../files/config/waybar/config.jsonc;
+  xdg.configFile."waybar/style.css".source = ../files/config/waybar/style.css;
+  xdg.configFile."dunst/dunstrc".source = ../files/config/dunst/dunstrc;
+  xdg.configFile."fuzzel/fuzzel.ini".source = ../files/config/fuzzel/fuzzel.ini;
+
   # Workstation-only user packages (things that make sense on the laptop but
   # not on a headless box). The desktop environment itself (sway, waybar,
   # dunst, fuzzel) stays system-level via dnf on non-NixOS, since home-manager
