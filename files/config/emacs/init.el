@@ -11,26 +11,8 @@
 
 (require 'use-package)
 (setq use-package-verbose t)
-
-;; Packages must be provided by Nix or be built into Emacs. Never install from
-;; package.el archives: every use-package form checks load-path instead.
+;; Packages are provided externally
 (setq package-archives nil)
-(setq use-package-always-ensure t)
-(defun jam/use-package-ensure-load-path (name args _state &optional _no-refresh)
-  (dolist (ensure args)
-    (let* ((spec (if (consp ensure) (car ensure) ensure))
-           (package
-            (cond
-             ((eq spec t)
-              (if (symbolp name) name (intern name)))
-             ((null spec) nil)
-             (t spec))))
-      (when (and package
-                 (not (locate-library (symbol-name package))))
-        (error "use-package: %s is not on load-path (expected it from Nix)"
-               package))))
-  t)
-(setq use-package-ensure-function #'jam/use-package-ensure-load-path)
 
 ;; Fonts and display
 (set-face-attribute
@@ -237,7 +219,6 @@
 (setopt treesit-auto-install-grammar 'ask)
 
 ;; (use-package treesit-langs
-;;   :ensure t)
 
 ;;;; Eglot
 

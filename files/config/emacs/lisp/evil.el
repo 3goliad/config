@@ -40,7 +40,6 @@
   (evil-collection-init))
 
 ;; (use-package evil-collection-magit
-;;   :ensure nil
 ;;   :after (magit evil)
 ;;   :config
 ;;   (evil-collection-magit-setup))
