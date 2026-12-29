@@ -37,13 +37,6 @@
       fd
       fzf
       jq
-      gh
-      bat
-      eza
-      tree
-      unzip
-      gnumake
-      stylua # nvim's Lua formatter (checked by :checkhealth)
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       # Linux-only user packages go here.
