@@ -58,6 +58,7 @@ in
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
+    enableGitIntegration = true;
     silent = true;
   };
 
@@ -209,12 +210,6 @@ in
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 90d";
-  };
-  # Keep outputs of devShells alive so nix-direnv's cached environments do not
-  # break when garbage collection runs.
-  nix.settings = {
-    keep-outputs = true;
-    keep-derivations = true;
   };
   # temporarily disabled
   # nix.settings.auto-optimise-store = true;
