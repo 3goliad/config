@@ -194,7 +194,6 @@ in
       (with epkgs; [
         smartparens
         vertico
-        vertico-posframe
         orderless
         marginalia
         consult
