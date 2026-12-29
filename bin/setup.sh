@@ -59,18 +59,11 @@ if ! command -v nix >/dev/null 2>&1; then
   fi
 fi
 
-# Enable flakes + nix-command in the user config if not already set.
-mkdir -p "$HOME/.config/nix"
-NIX_CONF="$HOME/.config/nix/nix.conf"
-touch "$NIX_CONF"
-if ! grep -q '^experimental-features' "$NIX_CONF" 2>/dev/null \
-   || ! grep -q 'flakes' "$NIX_CONF" 2>/dev/null; then
-  log "enabling nix-command + flakes in $NIX_CONF"
-  # Remove any existing experimental-features line, then append.
-  grep -v '^experimental-features' "$NIX_CONF" > "$NIX_CONF.tmp" || true
-  printf 'experimental-features = nix-command flakes\n' >> "$NIX_CONF.tmp"
-  mv "$NIX_CONF.tmp" "$NIX_CONF"
-fi
+# Enable flakes + nix-command for this bootstrap process without writing
+# ~/.config/nix/nix.conf. Home Manager owns that file after the switch.
+export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG
+}experimental-features = nix-command flakes"
+log "enabling nix-command + flakes for this setup run via NIX_CONFIG"
 
 # ---------------------------------------------------------------------------
 # 3. Clone or update the config repo.
