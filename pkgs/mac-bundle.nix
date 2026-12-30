@@ -64,6 +64,10 @@ let
     '';
 
   iosevkaCustom = pkgs.callPackage ./iosevka-custom.nix { };
+  envVars = import ../home/env-vars.nix { lib = pkgs.lib; };
+  macProfile = pkgs.writeText "profile" (
+    envVars.renderProfile { COLIMA_HOME = "$HOME/.config/colima"; }
+  );
 in
 pkgs.stdenvNoCC.mkDerivation {
   pname = "jam-mac-bundle";
@@ -86,6 +90,7 @@ pkgs.stdenvNoCC.mkDerivation {
     cp -a ${../files}/. "$stage/files/"
     chmod -R u+w "$stage/files"
     cp -a ${../mac/files}/. "$stage/files/"
+    cp ${macProfile} "$stage/profile"
     cp ${../mac/Brewfile} "$stage/Brewfile"
     cp ${ghosttyConfig} "$stage/ghostty-config"
     chmod u+w "$stage/ghostty-config"

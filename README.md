@@ -29,7 +29,7 @@ The repo is checked out at `~/.config/home-manager`.
 ├── mac/                   Mac bundle templates (Brewfile, configs, installer)
 │   └── files/             files only used by the Mac bundle (colima, work scripts)
 ├── files/                 files linked in by xdg.configFile / home.file
-│   ├── bash_profile, bashrc, zshenv, zshrc   → $HOME
+│   ├── bash_profile, bashrc, shrc, zshenv, zshrc   → $HOME
 │   ├── config/
 │   │   ├── nvim/, emacs/
 │   │   ├── sway/, waybar/, dunst/, fuzzel/   (Linux desktop)

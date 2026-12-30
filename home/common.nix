@@ -6,6 +6,8 @@
   ...
 }:
 let
+  lib = pkgs.lib;
+  envVars = import ./env-vars.nix { inherit lib; };
   iosevkaCustom = pkgs.callPackage ../pkgs/iosevka-custom.nix { };
 in
 {
@@ -93,20 +95,11 @@ in
   # existing shell setup verbatim (brew shellenv, completions, aws/k8s helpers).
   home.file.".bash_profile".source = ../files/bash_profile;
   home.file.".bashrc".source = ../files/bashrc;
+  home.file.".shrc".source = ../files/shrc;
   home.file.".zshenv".source = ../files/zshenv;
   home.file.".zshrc".source = ../files/zshrc;
 
-  home.file.".profile".text = ''
-    #!/bin/sh
-    export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
-    export EDITOR=nvim
-    export TERMINAL=ghostty
-    export SHELL=/bin/bash
-    export _JAVA_AWT_WM_NONREPARENTING=1
-
-    # Force ty to remember that I use uv
-    export TY_UV=1
-  '';
+  home.file.".profile".text = envVars.renderProfile { };
 
   # ------------------------------------------------- static config symlinks
   # No home-manager module covers these, so they are linked as plain files.

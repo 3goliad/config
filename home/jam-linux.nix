@@ -7,6 +7,7 @@
 }:
 let
   bigBlue = (pkgs.nerd-fonts or { }).big-blue-terminal or null;
+  envVars = import ./env-vars.nix { inherit lib; };
 in
 {
   imports = [ ./common.nix ];
@@ -19,10 +20,15 @@ in
 
   # systemd user session environment for sway/fuzzel; graphical sessions do
   # not read ~/.profile or /etc/profile.d/nix.sh.
-  systemd.user.sessionVariables = {
-    PATH = "${config.home.homeDirectory}/.local/bin:${config.home.profileDirectory}/bin:/nix/var/nix/profiles/default/bin:\${PATH}";
-    EDITOR = "nvim";
-    TERMINAL = "ghostty";
+  systemd.user.sessionVariables = envVars.vars // {
+    PATH = lib.concatStringsSep ":" (
+      map (lib.replaceStrings [ "$HOME" ] [ config.home.homeDirectory ]) envVars.shellPath
+      ++ [
+        "${config.home.profileDirectory}/bin"
+        "/nix/var/nix/profiles/default/bin"
+        "\${PATH}"
+      ]
+    );
     _JAVA_AWT_WM_NONREPARENTING = "1";
   };
 

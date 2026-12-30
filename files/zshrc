@@ -1,5 +1,15 @@
 #!/bin/zsh
 
+# Shared cross-shell helpers and aliases.
+if [ -r "$HOME/.shrc" ]; then
+    . "$HOME/.shrc"
+fi
+
+# completion
+if type fzf &>/dev/null; then
+    eval "$(fzf --zsh)"
+fi
+
 if type direnv &>/dev/null; then
     eval "$(direnv hook zsh)"
 fi
