@@ -1,0 +1,55 @@
+name: Mac bundle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac-bundle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build Mac bundle
+        run: nix build .#packages.x86_64-linux.mac-bundle -o result
+
+      - name: Package asset
+        id: package
+        run: |
+          date="$(date -u +%Y.%m.%d)"
+          tag="mac-bundle-$date"
+          n=1
+          while git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; do
+            n=$((n + 1))
+            tag="mac-bundle-$date.$n"
+          done
+          asset="jam-mac-bundle-$tag.tar.gz"
+          cp result "$asset"
+          sha256sum "$asset" > "$asset.sha256"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "asset=$asset" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.package.outputs.tag }}
+          ASSET: ${{ steps.package.outputs.asset }}
+        run: |
+          gh release create "$TAG" "$ASSET" "$ASSET.sha256" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes "Mac bundle built from ${GITHUB_SHA}." \
+            --latest

@@ -119,7 +119,11 @@ separately:
 ## Not on Nix yet
 
 - The work Mac uses the standalone bundle (`mac/Brewfile` + `mac/install.sh`),
-  not home-manager.
+  not home-manager. Pushes to `main` trigger
+  `.github/workflows/mac-bundle.yml`, which builds the bundle and publishes it
+  as a dated GitHub release (`mac-bundle-YYYY.MM.DD`, suffixed with `.2`,
+  `.3`, … for further builds that day). Download the tarball and its
+  `.sha256` from the latest release, unpack it, and run `./install.sh`.
 - The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
 - Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a
   module in `common.nix` when needed.
