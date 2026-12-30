@@ -70,11 +70,11 @@ in
       # Leading empty entry clears helpers from lower-priority config files.
       credential."https://github.com".helper = [
         ""
-        "${pkgs.gh}/bin/gh auth git-credential"
+        "gh auth git-credential"
       ];
       credential."https://gist.github.com".helper = [
         ""
-        "${pkgs.gh}/bin/gh auth git-credential"
+        "gh auth git-credential"
       ];
     };
   };

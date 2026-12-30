@@ -15,18 +15,14 @@ backup() {
     fi
 }
 
-install_file() { # src dest [mode]
-    local src="$1" dest="$2" mode="${3:-0644}"
-    mkdir -p "$(dirname "$dest")"
-    backup "$dest"
-    install -m "$mode" "$src" "$dest"
-}
-
-install_tree() { # srcdir destdir
-    local src="$1" dest="$2"
-    mkdir -p "$(dirname "$dest")"
-    backup "$dest"
-    cp -R "$src" "$dest"
+install_entries() { # srcdir destdir
+    local src_dir="$1" dest_dir="$2" src
+    mkdir -p "$dest_dir"
+    for src in "$src_dir"/* "$src_dir"/.[!.]*; do
+        [ -e "$src" ] || [ -L "$src" ] || continue
+        backup "$dest_dir/$(basename "$src")"
+        cp -Rp "$src" "$dest_dir/"
+    done
 }
 
 if ! command -v brew >/dev/null 2>&1; then
@@ -37,40 +33,14 @@ fi
 log "Installing Homebrew packages"
 brew bundle --file "$BUNDLE_DIR/Brewfile"
 
-log "Installing shell configuration"
-mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.config/ghostty"
-install_file files/bash_profile "$HOME/.bash_profile"
-install_file files/bashrc "$HOME/.bashrc"
-install_file files/shrc "$HOME/.shrc"
-install_file files/zshenv "$HOME/.zshenv"
-install_file files/zshrc "$HOME/.zshrc"
-
-install_file profile "$HOME/.profile"
+log "Installing dotfiles"
+install_entries dotfiles "$HOME"
 
 log "Installing config files"
-for d in files/config/*/; do
-    [ -d "$d" ] || continue
-    name="$(basename "$d")"
-    case "$name" in
-        emacs | ghostty) continue ;;
-        *) install_tree "$d" "$HOME/.config/$name" ;;
-    esac
-done
-install_tree files/config/emacs "$HOME/.config/emacs"
-log "Installing Colima configuration"
-install_tree files/colima "$HOME/.config/colima"
-log "Installing local Emacs package archive"
-install_tree local-elpa "$HOME/.config/emacs/local-elpa"
-chmod -R u+w "$HOME/.config/emacs/local-elpa"
-install_file ghostty-config "$HOME/.config/ghostty/config"
+install_entries config "$HOME/.config"
 
-for f in files/local/bin/*; do
-    [ -f "$f" ] || continue
-    install_file "$f" "$HOME/.local/bin/$(basename "$f")" 0755
-done
-
-log "Installing git configuration"
-install_file gitconfig "$HOME/.gitconfig"
+log "Installing local scripts"
+install_entries bin "$HOME/.local/bin"
 
 log "Installing fonts"
 mkdir -p "$HOME/Library/Fonts"
