@@ -220,6 +220,16 @@
 
 ;;;; Treesitter
 
+(require 'treesit)
+;; Downloaded/built grammars live in the writable state dir, not the repo.
+(defvar jam/tree-sitter-dir (expand-file-name "tree-sitter" jam/state-dir))
+(make-directory jam/tree-sitter-dir t)
+(setq treesit-extra-load-path
+      (cons jam/tree-sitter-dir treesit-extra-load-path))
+(setq treesit--install-language-grammar-out-dir-history
+      (cons jam/tree-sitter-dir
+            treesit--install-language-grammar-out-dir-history))
+
 (setopt treesit-enabled-modes t)
 (setopt treesit-font-lock-level 4)
 (setopt treesit-auto-install-grammar 'ask)
