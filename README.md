@@ -1,31 +1,33 @@
 # config
 
-Nix flake and home-manager configuration for two machines. It replaces
-`chezmoi` and `mise` for user-level configuration.
+Nix flake and home-manager configuration for the Linux machine. It replaces
+`chezmoi` and `mise` for user-level configuration. The work Mac (where Nix is
+unavailable) is handled by the standalone bundle in `pkgs/mac-bundle.nix`
+and `mac/`.
 
 Hosts:
 
 - `jam@fedora` — personal Linux laptop (x86_64-linux)
-- `jmaldona@L2JNR761CM` — work macOS machine (aarch64-darwin)
 
 ## Layout
 
-The repo is checked out at `~/.config/home-manager` on both machines.
+The repo is checked out at `~/.config/home-manager`.
 
 ```
 ~/.config/home-manager/
-├── flake.nix              inputs, both homeConfigurations, formatter, checks
+├── flake.nix              inputs, homeConfiguration, mac bundle, formatter, checks
 ├── treefmt.nix            formatting config (nixfmt, shfmt)
 ├── home/
-│   ├── common.nix         shared packages, git, shell configs, static files, Emacs/Ghostty/pi
-│   ├── jam-linux.nix      personal git identity, Linux desktop configs, session env, fontconfig
-│   ├── jam-mac.nix        work identity, Artifactory index, work CLI tools
-│   ├── fonts.nix          custom Iosevka fonts
-│   ├── hm-profile-add.nix temporary fix for the nix profile warning
-│   └── scripts-*.nix      per-platform scripts
+│   ├── common.nix         shared packages/fonts, git, shell configs, Emacs/Ghostty/pi
+│   ├── jam-linux.nix      personal git identity, Linux desktop configs, scripts, session env, fontconfig
+│   └── hm-profile-add.nix temporary fix for the nix profile warning
 ├── pkgs/
 │   ├── emacs/             pinned Emacs packages (vertico-posframe)
+│   ├── iosevka-custom.nix custom fonts derivation
+│   ├── mac-bundle.nix     self-contained tarball for the work Mac
 │   └── pi-coding-agent.nix   vendored pi package
+├── mac/                   Mac bundle templates (Brewfile, configs, installer)
+│   └── files/             files only used by the Mac bundle (colima, work scripts)
 ├── files/                 files linked in by xdg.configFile / home.file
 │   ├── bash_profile, bashrc, zshenv, zshrc   → $HOME
 │   ├── config/
@@ -51,7 +53,7 @@ else, or the machine's hostname does not match a configuration name, pass it
 explicitly:
 
 ```
-home-manager switch --flake .#jam@fedora          # or jmaldona@L2JNR761CM
+home-manager switch --flake .#jam@fedora
 ```
 
 If a file managed by home-manager already exists at a target path, activation
@@ -100,25 +102,24 @@ separately:
   `custom.el` stays in the repo. Local Elisp under
   `files/config/emacs/user-lisp/` is byte-compiled and autoloaded in place by
   Emacs 31; generated `.elc` files and `.user-lisp-autoloads.el` are
-  gitignored. `package-archives` is nil and `use-package` has no `:ensure`
-  forms, so packages only load from Nix or the local load-path.
+  gitignored. Under Nix, `package-archives` is nil and packages come from the
+  profile; the macOS bundle sets `package-archives` to its bundled local
+  archive and enables `use-package-always-ensure`.
 - **pi agent**: `programs.pi-coding-agent` runs with `mutableSettings = true`
   and merges the declared settings into `settings.json` on activation. Auth,
   sessions, and caches are not managed. Keep pi installed through Nix: a
   self-install under `~/.pi/agent/bin` (created by `pi update` or the curl
   installer, and linked from `~/bin/pi`) comes before `~/.nix-profile/bin` in
   `$PATH` and shadows the Nix package.
-- **Colima**: config is linked read-only under `~/.config/colima`, with
-  `COLIMA_HOME` set to match. Colima only reads it; if it starts needing to
-  write there, stop managing it in Nix.
+- **Colima**: config lives under `mac/files/colima` for the Mac bundle; the
+  Linux home configuration no longer manages it.
 - **nvim `vim.pack`**: the lock file is not shipped. `init.lua` pins plugin
   versions, and nvim writes the lock file itself.
 
 ## Not on Nix yet
 
-- Other macOS GUI apps come from `brew cask` and `mas`; Emacs.app and
-  Ghostty.app are copied into `~/Applications/Home Manager Apps` by
-  home-manager.
+- The work Mac uses the standalone bundle (`mac/Brewfile` + `mac/install.sh`),
+  not home-manager.
 - The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
 - Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a
   module in `common.nix` when needed.
@@ -132,7 +133,7 @@ nix fmt
 nix flake check
 ```
 
-`nix fmt` formats Nix and shell files with treefmt (nixfmt and shfmt). `nix flake check` verifies formatting and builds the current host's activation package. Run it on each host; by default it checks only the local system.
+`nix fmt` formats Nix and shell files with treefmt (nixfmt and shfmt). `nix flake check` verifies formatting and builds the host's activation package.
 
 ## Editing
 
@@ -142,9 +143,8 @@ nix flake check
   rather than linking a file.
 - Static file: put it under `files/` and reference it from `xdg.configFile`
   (for `~/.config`) or `home.file` (for `$HOME`).
-- Third machine: add `home/jam-<name>.nix` that imports `common.nix`, the
-  fonts and scripts modules it needs, plus entries in `hosts` and
-  `homeConfigurations` in `flake.nix`.
+- Third machine: add `home/jam-<name>.nix`, add it to `flake.nix` (and restore
+  per-system outputs if it is a different platform).
 - Update pi: change `version` and the `src.hash` / `modelData.hash` /
   `npmDepsHash` fields in `pkgs/pi-coding-agent.nix` (steps are in the file
   header). Ready-made hashes can be copied from nixos-unstable's copy.

@@ -1,5 +1,5 @@
-# Homebrew packages for the work Mac (mirrors home/common.nix and
-# home/jam-mac.nix, with Homebrew token overrides where the Nix pname differs).
+# Homebrew packages for the work Mac, with Homebrew token overrides where the
+# Nix pname differs.
 #
 # `brew bundle --file mac/Brewfile`
 

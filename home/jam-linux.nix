@@ -9,11 +9,7 @@ let
   bigBlue = (pkgs.nerd-fonts or { }).big-blue-terminal or null;
 in
 {
-  imports = [
-    ./common.nix
-    ./fonts.nix
-    ./scripts-linux.nix
-  ];
+  imports = [ ./common.nix ];
 
   home.username = "jam";
   home.homeDirectory = "/home/jam";
@@ -52,6 +48,15 @@ in
       yt-dlp
     ]
     ++ lib.optional (bigBlue != null) bigBlue;
+
+  # Linux-only scripts.
+  home.file.".local/bin/gnome-light-dark-mode".source = ../files/local/bin/gnome-light-dark-mode;
+  home.file.".local/bin/gnome-light-dark-mode".executable = true;
+  home.file.".local/bin/sway-input".source = ../files/local/bin/sway-input;
+  home.file.".local/bin/sway-input".executable = true;
+  home.file.".local/bin/xdg-desktop-entries-list".source =
+    ../files/local/bin/xdg-desktop-entries-list;
+  home.file.".local/bin/xdg-desktop-entries-list".executable = true;
 
   programs.git.settings.user.email = "3goliad@gmail.com";
   programs.git.settings.github.user = "3goliad";

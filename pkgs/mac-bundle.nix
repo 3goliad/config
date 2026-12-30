@@ -2,6 +2,7 @@
 #
 # The output is a gzipped tarball containing:
 #   - files/            static config files from this repo
+#   - ghostty-config    generated from home/common.nix's ghostty settings
 #   - local-elpa/       local package.el archive: one <name>-<version>.tar per
 #                       Emacs package (sources only) plus archive-contents
 #   - fonts/            the custom Iosevka TTFs
@@ -10,10 +11,17 @@
 #
 # Everything is data or source, so this builds on the Linux host without any
 # macOS toolchain and contains no /nix/store references.
-{ pkgs }:
+{ pkgs, ghosttySettings }:
 let
   inherit (pkgs) lib;
   epkgs = pkgs.emacsPackagesFor pkgs.emacs;
+
+  # Same serialization home-manager uses for programs.ghostty.settings.
+  ghosttyFormat = pkgs.formats.keyValue {
+    listsAsDuplicateKeys = true;
+    mkKeyValue = lib.generators.mkKeyValueDefault { } " = ";
+  };
+  ghosttyConfig = ghosttyFormat.generate "ghostty-config" ghosttySettings;
 
   # Top-level Emacs packages from home/common.nix (plus the locally pinned
   # package from pkgs/emacs).
@@ -76,8 +84,12 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p "$stage"/{files,fonts,local-elpa} "$TMPDIR/archive-src"
 
     cp -a ${../files}/. "$stage/files/"
+    chmod -R u+w "$stage/files"
+    cp -a ${../mac/files}/. "$stage/files/"
     cp ${../mac/Brewfile} "$stage/Brewfile"
-    cp ${../mac/ghostty-config} "$stage/ghostty-config"
+    cp ${ghosttyConfig} "$stage/ghostty-config"
+    chmod u+w "$stage/ghostty-config"
+    printf '\ncommand = /opt/homebrew/bin/bash -l\n' >> "$stage/ghostty-config"
     cp ${../mac/gitconfig} "$stage/gitconfig"
     install -m 0755 ${../mac/install.sh} "$stage/install.sh"
 

@@ -1,11 +1,13 @@
-# Shared configuration imported by both host modules. Machine-specific
-# settings belong in jam-linux.nix / jam-mac.nix.
+# Shared configuration for the host module. Machine-specific settings
+# belong in jam-linux.nix.
 {
   config,
   pkgs,
-  lib,
   ...
 }:
+let
+  iosevkaCustom = pkgs.callPackage ../pkgs/iosevka-custom.nix { };
+in
 {
   imports = [ ./hm-profile-add.nix ];
 
@@ -18,27 +20,30 @@
 
   # --------------------------------------------------------------- packages
   # Global CLI tools and runtimes; system-level packages still come from
-  # dnf/brew.
-  home.packages = with pkgs; [
-    neovim
-    ripgrep
-    fd
-    fzf
-    jq
-    gh
-    git-lfs
-    ranger
-    tokei
-    awscli2
-    nodejs_26
-    python315
-    ruff
-    uv
-    ty
-    shfmt
-    prettier
-    rassumfrassum
-  ];
+  # dnf.
+  home.packages =
+    (with pkgs; [
+      neovim
+      ripgrep
+      fd
+      fzf
+      jq
+      gh
+      git-lfs
+      ranger
+      tokei
+      awscli2
+      nodejs_26
+      python315
+      ruff
+      uv
+      ty
+      shfmt
+      prettier
+      rassumfrassum
+    ])
+    # Custom Iosevka families; fontconfig exposes them (enabled in jam-linux.nix).
+    ++ [ iosevkaCustom ];
 
   # nix-direnv caches project devShells; per-project versions live in the
   # project's flake/shell.nix plus an .envrc.
@@ -91,18 +96,13 @@
   home.file.".zshenv".source = ../files/zshenv;
   home.file.".zshrc".source = ../files/zshrc;
 
-  # Rendered inline because the Java AWT workaround is Linux-only.
   home.file.".profile".text = ''
     #!/bin/sh
     export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
     export EDITOR=nvim
     export TERMINAL=ghostty
     export SHELL=/bin/bash
-  ''
-  + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
     export _JAVA_AWT_WM_NONREPARENTING=1
-  ''
-  + ''
 
     # Force ty to remember that I use uv
     export TY_UV=1
@@ -115,11 +115,9 @@
   xdg.configFile."yamllint/config".source = ../files/config/yamllint/config;
   xdg.configFile."yamllint/.dir-locals.el".source = ../files/config/yamllint/.dir-locals.el;
 
-  # Nixpkgs' `ghostty` is Linux/GTK-only; macOS uses the official binary
-  # bundle.
   programs.ghostty = {
     enable = true;
-    package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+    package = pkgs.ghostty;
     settings = {
       theme = "Flexoki Dark";
       "font-family" = "Iosevka Custom Term Slab";
@@ -129,14 +127,10 @@
       "window-padding-balance" = true;
       "window-padding-color" = "extend";
       "window-inherit-working-directory" = false;
-    }
-    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-      command = "/opt/homebrew/bin/bash -l";
     };
   };
 
-  # uv config only: the binary comes from home.packages. The work host adds
-  # its Artifactory settings in jam-mac.nix.
+  # uv config only: the binary comes from home.packages.
   programs.uv = {
     enable = true;
     package = null;
@@ -144,8 +138,7 @@
   };
 
   # Managed per-file rather than linking ~/.local/bin itself, so the directory
-  # stays writable for unmanaged scripts. Platform-specific scripts live in
-  # scripts-linux.nix / scripts-mac.nix.
+  # stays writable for unmanaged scripts. Linux scripts live in jam-linux.nix.
   home.file.".local/bin/devcontainer-enter".source = ../files/local/bin/devcontainer-enter;
   home.file.".local/bin/devcontainer-enter".executable = true;
 

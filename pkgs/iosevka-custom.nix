@@ -1,7 +1,7 @@
 # Custom Iosevka families (used by Emacs and Ghostty), built from
 # files/iosevka/private-build-plans.toml.
 #
-# Kept separate from home/fonts.nix so the macOS bundle can include the same
+# Kept separate from home/common.nix so the macOS bundle can include the same
 # TTFs without importing the home-manager module.
 { lib, iosevka }:
 let

@@ -13,7 +13,7 @@
 #   CONFIG_REPO   git URL of the config repo (default: github.com/3goliad/config)
 #   CONFIG_DIR    where to clone/update it (default:
 #                 $XDG_CONFIG_HOME/home-manager, i.e. ~/.config/home-manager)
-#   HM_CONFIG     home-manager configuration name (default: auto from OS)
+#   HM_CONFIG     home-manager configuration name (default: jam@fedora)
 
 set -eu
 
@@ -26,24 +26,17 @@ log() { printf '\033[1;34m[setup]\033[0m %s\n' "$*"; }
 err() { printf '\033[1;31m[setup error]\033[0m %s\n' "$*" >&2; }
 
 # ---------------------------------------------------------------------------
-# 1. Detect the platform and pick a home-manager configuration name.
+# 1. Pick the home-manager configuration name.
 # ---------------------------------------------------------------------------
 case "$(uname -s)" in
-    Linux*)
-        OS=linux
-        DEFAULT_HM_CONFIG="jam@fedora"
-        ;;
-    Darwin*)
-        OS=darwin
-        DEFAULT_HM_CONFIG="jmaldona@L2JNR761CM"
-        ;;
+    Linux*) ;;
     *)
         err "unsupported OS: $(uname -s)"
         exit 1
         ;;
 esac
-HM_CONFIG="${HM_CONFIG:-$DEFAULT_HM_CONFIG}"
-log "platform=$OS  configuration=$HM_CONFIG"
+HM_CONFIG="${HM_CONFIG:-jam@fedora}"
+log "configuration=$HM_CONFIG"
 
 # ---------------------------------------------------------------------------
 # 2. Ensure Nix is installed (with flakes enabled).
@@ -55,15 +48,6 @@ done
 export PATH
 
 if ! command -v nix >/dev/null 2>&1; then
-    if [ "$OS" = darwin ]; then
-        # Upstream Nix does not support single-user mode on macOS, and the
-        # Determinate package installer is the supported way to get the
-        # multi-user daemon. Do not try to install Nix behind the user's back.
-        err "Nix not found on macOS. Install Determinate Nix from the package installer first:"
-        err "  https://install.determinate.systems/determinate-pkg/stable/Universal"
-        err "Then re-run this script."
-        exit 1
-    fi
     log "Nix not found; installing via the Determinate Systems installer"
     # The Determinate installer is idempotent; on Linux it sets up multi-user Nix.
     sh -c "$(curl -fsSL https://install.determinate.systems/nix)" -- install

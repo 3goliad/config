@@ -51,6 +51,7 @@ export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
 export EDITOR=nvim
 export TERMINAL=ghostty
 export SHELL=/bin/bash
+export COLIMA_HOME="$HOME/.config/colima"
 
 # Force ty to remember that I use uv
 export TY_UV=1
@@ -66,6 +67,8 @@ for d in files/config/*/; do
     esac
 done
 install_tree files/config/emacs "$HOME/.config/emacs"
+log "Installing Colima configuration"
+install_tree files/colima "$HOME/.config/colima"
 log "Installing local Emacs package archive"
 install_tree local-elpa "$HOME/.config/emacs/local-elpa"
 chmod -R u+w "$HOME/.config/emacs/local-elpa"
