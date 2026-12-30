@@ -6,10 +6,14 @@
 
 ;; --- Packages ---
 ;; On Linux, packages are injected into the load path by Nix, so there are no
-;; package archives. The macOS bundle installs a local archive next to this
-;; config; when it is present, use it as the only archive so package.el never
-;; reaches the network.
-(let* ((local-archive (expand-file-name "local-elpa/" user-emacs-directory))
+;; package archives. The macOS bundle installs a local archive under the XDG
+;; data directory; when it is present, use it as the only archive so package.el
+;; never reaches the network. Installed packages also live outside the repo.
+(defvar jam/data-dir
+  (expand-file-name (or (getenv "XDG_DATA_HOME") "~/.local/share")))
+(defvar jam/local-elpa-dir (expand-file-name "local-elpa" jam/data-dir))
+(setq package-user-dir (expand-file-name "emacs/elpa" jam/data-dir))
+(let* ((local-archive (file-name-as-directory jam/local-elpa-dir))
        (index (expand-file-name "archive-contents" local-archive)))
   (setq package-archives
         (if (file-readable-p index)

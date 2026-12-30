@@ -146,8 +146,9 @@ in
   };
 
   # Link to the working tree so edits in ~/.config/emacs land in the repo
-  # instead of the read-only store. Keep in sync with CONFIG_DIR in
-  # bin/setup.sh; activation does not check that the target exists.
+  # instead of the read-only store. The checkout path is fixed by
+  # bin/setup.sh and mac/install.sh; activation does not check that the target
+  # exists.
   xdg.configFile."emacs".source =
     config.lib.file.mkOutOfStoreSymlink "${config.xdg.configHome}/home-manager/files/config/emacs";
 

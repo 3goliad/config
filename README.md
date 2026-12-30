@@ -66,9 +66,12 @@ manually and run `switch` again.
 curl -fsSL https://raw.githubusercontent.com/3goliad/config/main/bin/setup.sh | sh
 ```
 
-`bin/setup.sh` installs Nix (if missing), enables flakes, clones the repo to
-`~/.config/home-manager` (override with `CONFIG_DIR`), installs the
-`home-manager` command, and runs `home-manager switch`.
+`bin/setup.sh` clones or updates the repo at
+`${XDG_CONFIG_HOME:-~/.config}/home-manager`. On Linux it then installs Nix
+and `home-manager` if missing and runs `home-manager switch`. On macOS it
+downloads the latest CI-built bundle with `gh`, verifies its checksum, unpacks
+it into `${XDG_CACHE_HOME:-~/.cache}/jam-mac-bundle`, and runs its installer.
+On macOS, `git`, `gh`, `curl`, `tar`, and Homebrew must already be installed.
 
 ### Project environments
 
@@ -87,8 +90,8 @@ project's Nix shell.
 
 Most config files are symlinks into the Nix store, so they are read-only.
 Emacs is the exception: `~/.config/emacs` links to
-`~/.config/home-manager/files/config/emacs` so edits go directly into the
-repo.
+`${XDG_CONFIG_HOME:-~/.config}/home-manager/files/config/emacs` on both Linux
+and macOS so edits go directly into the repo.
 
 Some programs write to their own config directory, so those paths are handled
 separately:
@@ -103,8 +106,10 @@ separately:
   `files/config/emacs/user-lisp/` is byte-compiled and autoloaded in place by
   Emacs 31; generated `.elc` files and `.user-lisp-autoloads.el` are
   gitignored. Under Nix, `package-archives` is nil and packages come from the
-  profile; the macOS bundle sets `package-archives` to its bundled local
-  archive and enables `use-package-always-ensure`.
+  profile; the macOS bundle installs its local archive at
+  `${XDG_DATA_HOME:-~/.local/share}/local-elpa`, sets `package-archives` to
+  it, and enables `use-package-always-ensure` (installed packages go to
+  `${XDG_DATA_HOME:-~/.local/share}/emacs/elpa`).
 - **pi agent**: `programs.pi-coding-agent` runs with `mutableSettings = true`
   and merges the declared settings into `settings.json` on activation. Auth,
   sessions, and caches are not managed. Keep pi installed through Nix: a
@@ -122,8 +127,9 @@ separately:
   not home-manager. Pushes to `main` trigger
   `.github/workflows/mac-bundle.yml`, which builds the bundle and publishes it
   as a dated GitHub release (`mac-bundle-YYYY.MM.DD`, suffixed with `.2`,
-  `.3`, … for further builds that day). Download the tarball and its
-  `.sha256` from the latest release, unpack it, and run `./install.sh`.
+  `.3`, … for further builds that day). `bin/setup.sh` downloads and applies
+  the latest release via `gh`; the bundle's `install.sh` can also be run
+  manually from an unpacked release after the repo has been cloned.
 - The Linux desktop (sway, waybar, dunst, fuzzel) comes from `dnf`.
 - Secrets are not managed. Add `sops-nix` or `agenix` as a flake input and a
   module in `common.nix` when needed.

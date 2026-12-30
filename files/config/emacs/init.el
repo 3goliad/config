@@ -17,7 +17,8 @@
 ;; when the archive is present.
 (setq use-package-always-ensure
       (file-readable-p
-       (expand-file-name "local-elpa/archive-contents" user-emacs-directory)))
+       (expand-file-name "archive-contents"
+                         (file-name-as-directory jam/local-elpa-dir))))
 
 ;; Fonts and display
 (set-face-attribute

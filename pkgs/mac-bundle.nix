@@ -2,14 +2,17 @@
 #
 # The output is a gzipped tarball containing:
 #   - dotfiles/         files installed directly into $HOME
-#   - config/           files installed into ~/.config
+#   - config/           files installed into $XDG_CONFIG_HOME (default ~/.config)
 #   - bin/              scripts installed into ~/.local/bin
+#   - local-elpa/       local package.el archive: one <name>-<version>.tar per
+#                       Emacs package (sources only) plus archive-contents
 #   - fonts/            the custom Iosevka TTFs
 #   - Brewfile          Homebrew packages/casks for the Mac
 #   - install.sh        portable installer script
 #
 # Generated files (ghostty/config, git/ignore, .gitconfig, .profile,
-# config/emacs/local-elpa) come from the home-manager configuration.
+# local-elpa) come from the home-manager configuration. install.sh creates
+# ~/.config/emacs as a symlink to the config repo instead of shipping it.
 #
 # Everything is data or source, so this builds on the Linux host without any
 # macOS toolchain and contains no /nix/store references.
@@ -65,7 +68,7 @@ let
       find "$dest" -type f \( -name '*.elc' -o -name '*.eln' -o -name '*-autoloads.el' \) -delete
       tar -C "$TMPDIR/archive-src" --sort=name --mtime='UTC 1970-01-01' \
         --owner=0 --group=0 --numeric-owner \
-        -cf "$stage/config/emacs/local-elpa/${name}-${version}.tar" "${name}-${version}"
+        -cf "$stage/local-elpa/${name}-${version}.tar" "${name}-${version}"
     '';
 
   iosevkaCustom = pkgs.callPackage ./iosevka-custom.nix { };
@@ -100,15 +103,15 @@ pkgs.stdenvNoCC.mkDerivation {
   buildCommand = ''
     set -euo pipefail
     stage="$TMPDIR/stage"
-    mkdir -p "$stage"/{dotfiles,config,bin,fonts} \
-      "$stage/config/ghostty" "$stage/config/git" \
-      "$stage/config/emacs/local-elpa" "$TMPDIR/archive-src"
+    mkdir -p "$stage"/{dotfiles,config,bin,fonts,local-elpa} \
+      "$stage/config/ghostty" "$stage/config/git" "$TMPDIR/archive-src"
 
     for f in bash_profile bashrc shrc zshenv zshrc; do
       cp ${../files}/"$f" "$stage/dotfiles/.$f"
     done
     cp -a ${../files}/config/. "$stage/config/"
     chmod -R u+w "$stage/config"
+    rm -rf "$stage/config/emacs"
     cp -a ${../files}/local/bin/. "$stage/bin/"
     chmod -R u+w "$stage/bin"
     cp -a ${../mac/files}/colima "$stage/config/colima"
@@ -127,7 +130,7 @@ pkgs.stdenvNoCC.mkDerivation {
     ${lib.concatMapStringsSep "\n" stagePkg emacsPackages}
 
     emacs --batch -Q -l ${./emacs/archive-contents.el} \
-      -- "$TMPDIR/archive-src" "$stage/config/emacs/local-elpa/archive-contents"
+      -- "$TMPDIR/archive-src" "$stage/local-elpa/archive-contents"
 
     cp ${iosevkaCustom}/share/fonts/truetype/*.ttf "$stage/fonts/"
 

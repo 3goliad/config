@@ -30,13 +30,15 @@ jobs:
         id: package
         run: |
           date="$(date -u +%Y.%m.%d)"
-          tag="mac-bundle-$date"
+          version="$date"
+          tag="mac-bundle-$version"
           n=1
           while git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; do
             n=$((n + 1))
-            tag="mac-bundle-$date.$n"
+            version="$date.$n"
+            tag="mac-bundle-$version"
           done
-          asset="jam-mac-bundle-$tag.tar.gz"
+          asset="jam-mac-bundle-$version.tar.gz"
           cp result "$asset"
           sha256sum "$asset" > "$asset.sha256"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
