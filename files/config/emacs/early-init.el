@@ -4,6 +4,18 @@
 ;;; which makes it the right place for a few settings that have to be applied
 ;;; very early during startup.
 
+;; --- Packages ---
+;; On Linux, packages are injected into the load path by Nix, so there are no
+;; package archives. The macOS bundle installs a local archive next to this
+;; config; when it is present, use it as the only archive so package.el never
+;; reaches the network.
+(let* ((local-archive (expand-file-name "local-elpa/" user-emacs-directory))
+       (index (expand-file-name "archive-contents" local-archive)))
+  (setq package-archives
+        (if (file-readable-p index)
+            `(("local" . ,local-archive))
+          nil)))
+
 ;; --- Nix: redirect disposable Emacs state out of the config repo ---
 ;; Disposable state Emacs wants to write (eln-cache, recentf, history,
 ;; autosaves, project list, forge database, org clock) lives under

@@ -2,7 +2,7 @@
 
 {
   # Previously installed by init.el via package-vc.
-  vertico-posframe = epkgs.trivialBuild {
+  vertico-posframe = epkgs.melpaBuild {
     pname = "vertico-posframe";
     version = "0.9.2";
     src = pkgs.fetchFromGitHub {

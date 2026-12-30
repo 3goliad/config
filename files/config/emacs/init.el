@@ -10,9 +10,14 @@
 (setq load-prefer-newer t)
 
 (require 'use-package)
+(require 'use-package-ensure)
 (setq use-package-verbose t)
-;; Packages are provided externally
-(setq package-archives nil)
+;; Packages come from Nix on Linux, or from the bundled local archive on
+;; macOS (see early-init.el). Ensure missing packages from that archive only
+;; when the archive is present.
+(setq use-package-always-ensure
+      (file-readable-p
+       (expand-file-name "local-elpa/archive-contents" user-emacs-directory)))
 
 ;; Fonts and display
 (set-face-attribute
@@ -177,6 +182,7 @@
   (setq project-switch-commands 'project-find-file))
 
 (use-package taskspaces
+  :ensure nil
   :defer t
   :after org
   ;; :custom
@@ -307,6 +313,7 @@
 
 ;;;; YAML
 (use-package yamllint-flymake
+  :ensure nil
   :hook
   (yaml-ts-mode . flymake-mode)
   (yaml-ts-mode . (lambda ()
@@ -317,12 +324,14 @@
 
 ;;;; HCL/Terraform/OpenTofu
 (use-package opentofu-mode
+  :ensure nil
   :hook (opentofu-mode . (lambda ()
                            (eglot-ensure)
                            (add-hook 'after-save-hook #'eglot-format nil t))))
 
 ;;;; Markdown
 (use-package markdownlint-cli2-flymake
+  :ensure nil
   :config
   (add-hook 'markdown-mode-hook #'flymake-mode)
   (add-hook 'markdown-mode-hook

@@ -156,44 +156,7 @@
   programs.emacs = {
     enable = true;
     package = pkgs.emacs;
-    extraPackages =
-      epkgs:
-      let
-        local = import ../pkgs/emacs {
-          inherit pkgs epkgs;
-        };
-      in
-      (with epkgs; [
-        smartparens
-        vertico
-        orderless
-        marginalia
-        consult
-        embark
-        embark-consult
-        corfu
-        transient
-        magit
-        forge
-        diff-hl
-        ghostel
-        highlight-quoted
-        exec-path-from-shell
-        flexoki-themes
-        groovy-mode
-        jenkinsfile-mode
-        apheleia
-        agent-shell
-        evil
-        evil-keypad
-        evil-collection
-        evil-ghostel
-        meow
-        meow-tree-sitter
-        nix-mode
-        envrc
-      ])
-      ++ builtins.attrValues local;
+    extraPackages = epkgs: import ../pkgs/emacs/packages.nix { inherit pkgs epkgs; };
   };
 
   # Link to the working tree so edits in ~/.config/emacs land in the repo

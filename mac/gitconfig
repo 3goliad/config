@@ -1,0 +1,21 @@
+[user]
+	name = Javier Maldonado
+	email = javier.maldonado@gartner.com
+[github]
+	user = jmaldona_gartner
+[help]
+	autocorrect = 15
+[commit]
+	verbose = true
+[init]
+	defaultBranch = main
+[rebase]
+	autoSquash = true
+[push]
+	autoSetupRemote = true
+[credential "https://github.com"]
+	helper =
+	helper = gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = gh auth git-credential

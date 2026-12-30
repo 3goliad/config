@@ -1,0 +1,47 @@
+# Homebrew packages for the work Mac (mirrors home/common.nix and
+# home/jam-mac.nix, with Homebrew token overrides where the Nix pname differs).
+#
+# `brew bundle --file mac/Brewfile`
+
+brew "bash"
+brew "direnv"
+brew "git"
+brew "git-lfs"
+brew "gh"
+brew "neovim"
+brew "ripgrep"
+brew "fd"
+brew "fzf"
+brew "jq"
+brew "ranger"
+brew "tokei"
+brew "awscli"
+brew "node"
+brew "python@3.15"
+brew "ruff"
+brew "uv"
+brew "ty"
+brew "shfmt"
+brew "prettier"
+brew "pi-coding-agent"
+
+# Work CLI tools
+brew "kubernetes-cli"
+brew "helm"
+brew "argocd"
+brew "fluxcd"
+brew "kustomize"
+brew "stern"
+brew "opentofu"
+brew "tofu-ls"
+brew "yq"
+brew "kubeconform"
+brew "pre-commit"
+brew "yamllint"
+
+# No Homebrew equivalent in the current formula index:
+#   rassumfrassum, tfctl
+
+cask "copilot-cli"
+cask "ghostty"
+cask "emacs-app"

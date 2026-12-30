@@ -60,5 +60,10 @@
           module = ./home/jam-mac.nix;
         };
       };
+
+      # Platform-neutral tarball for the work Mac, where Nix is unavailable.
+      packages.x86_64-linux.mac-bundle = import ./pkgs/mac-bundle.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
     };
 }
